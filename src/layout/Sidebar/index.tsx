@@ -6,10 +6,13 @@ export const Sidebar = () => {
     <nav className={styles.sidebar} id="sidebar">
       <ul>
         <li>
-          <NavLink to="/rendimiento">Rendimiento</NavLink>
+          <NavLink to="/">Incio</NavLink>
         </li>
         <li>
           <NavLink to="/facturas">Facturas</NavLink>
+        </li>
+        <li>
+          <NavLink to="/rendimiento">Rendimiento</NavLink>
         </li>
       </ul>
     </nav>

@@ -8,7 +8,7 @@
 :root {
   /* Colores principales de Interfaz */
   --color-azul-marino: rgb(53, 116, 211);
-  --color-azul-oscuro: #2d5a8c;
+  --color-azul-oscuro: #2546a0;
   --color-blanco: #ffffff;
   --color-gris-claro: #e0eaf3;
   --color-gris-oscuro: #959596;
@@ -56,4 +56,21 @@ body {
 
 #footer {
   grid-area: footer;
+}
+
+/* Darle una animación al proceso en cuestión */
+.content {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* === ANIMACIONES === */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

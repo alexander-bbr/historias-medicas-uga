@@ -739,7 +739,7 @@ export const EditarFactura = () => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.form}>
+    <form onSubmit={handleSubmit} className={`${styles.form} content`}>
       <h2 className={styles.formTitle}>Editar Factura</h2>
 
       {/* === DATOS DE LA FACTURA === */}

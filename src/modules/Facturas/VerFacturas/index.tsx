@@ -184,7 +184,7 @@ export const VerFacturas = () => {
 
   /* === RENDERIZADO === */
   return (
-    <section className={styles.facturas}>
+    <section className={`${styles.facturas} content`}>
       <h2 className={styles.facturasTitle}>Facturas Registradas</h2>
 
       {/* === PANEL DE CONTROL === */}
@@ -333,7 +333,7 @@ export const VerFacturas = () => {
         </div>
       ) : (
         <div className={styles.tableWrapper}>
-          <table className={styles.table}>
+          <table className={styles.tableFacturas}>
             <thead>
               <tr>
                 <th>Código Factura</th>

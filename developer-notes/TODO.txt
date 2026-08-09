@@ -11,6 +11,8 @@
 
   - Estilizar mejor el mensaje de EditarFactura cuando no se especifica el código de la factura.
 
+  - Verificar un error al momento de cambiar el estado de la factura de PROCESADA a ANULADA o NOTA DE CREDITO, ya que creo que las está duplicando
+
 
 
 
@@ -25,3 +27,11 @@
 
   - Agregar el mouse:hover a las filas para que el usuario sepa que tiene que clickear
 
+
+
+
+- Del módulo de Rendimiento:
+
+  - Agregar el filtro de fechas.
+
+  - Estandarizar los estilos de la tabla de Rendimiento con la tabla de Ver Facturas.

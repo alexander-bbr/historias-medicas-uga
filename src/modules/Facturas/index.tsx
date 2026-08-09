@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
 import styles from "./Facturas.module.css";
-import { EncabezadoModulo } from "../../components/EncabezadoModulo/index.";
+import { EncabezadoModulo } from "../../components/EncabezadoModulo";
 
 export const Facturas = () => {
   const url = useLocation();
@@ -17,7 +17,7 @@ export const Facturas = () => {
         {/* Verifica si estamos en la raíz del módulo para cargar el menú o no */}
         {rutaActual ? (
           /* Menú de opciones */
-          <section className={styles.menu}>
+          <section className={`${styles.menu} content`}>
             <Link to="ver-facturas" className={styles.option}>
               <svg
                 xmlns="http://www.w3.org/2000/svg"

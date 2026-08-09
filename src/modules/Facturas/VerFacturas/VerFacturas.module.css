@@ -176,10 +176,9 @@
   width: 100%;
   overflow-x: auto; /* Permite scroll horizontal en la tabla */
   margin-top: 3rem;
-  border: 1px solid var(--color-gris-medio);
 }
 
-.table {
+.tableFacturas {
   width: 100%;
   min-width: 900px; /* Ancho mínimo para mantener legibilidad */
   border-collapse: collapse;
@@ -187,90 +186,90 @@
   table-layout: auto; /* Cambiado de fixed a auto para mejor adaptación */
 }
 
-.table th,
-.table td {
-  border: 2px solid #dee2e6;
+.tableFacturas th,
+.tableFacturas td {
+  border: 2px solid #94a3b8;
 }
 
 /* Estilos específicos para las columnas */
 
 /* Código factura */
-.table th:nth-child(1),
-.table td:nth-child(1) {
+.tableFacturas th:nth-child(1),
+.tableFacturas td:nth-child(1) {
   min-width: 100px;
 }
 /* Código control */
-.table th:nth-child(2),
-.table td:nth-child(2) {
+.tableFacturas th:nth-child(2),
+.tableFacturas td:nth-child(2) {
   min-width: 120px;
 }
 /* Nro. Historia */
-.table th:nth-child(3),
-.table td:nth-child(3) {
+.tableFacturas th:nth-child(3),
+.tableFacturas td:nth-child(3) {
   min-width: 100px;
 }
 /* Cédula (Paciente) */
-.table th:nth-child(4),
-.table td:nth-child(4) {
+.tableFacturas th:nth-child(4),
+.tableFacturas td:nth-child(4) {
   min-width: 120px;
 }
 /* Nombres */
-.table th:nth-child(5),
-.table td:nth-child(5) {
+.tableFacturas th:nth-child(5),
+.tableFacturas td:nth-child(5) {
   min-width: 150px;
 }
 /* Apellidos */
-.table th:nth-child(6),
-.table td:nth-child(6) {
+.tableFacturas th:nth-child(6),
+.tableFacturas td:nth-child(6) {
   min-width: 150px;
 }
 /* Titular */
-.table th:nth-child(7),
-.table td:nth-child(7) {
+.tableFacturas th:nth-child(7),
+.tableFacturas td:nth-child(7) {
   min-width: 180px;
 }
 /* Tipo de Ingreso */
-.table th:nth-child(8),
-.table td:nth-child(8) {
+.tableFacturas th:nth-child(8),
+.tableFacturas td:nth-child(8) {
   min-width: 150px;
 }
 /* Estatus */
-.table th:nth-child(9),
-.table td:nth-child(9) {
+.tableFacturas th:nth-child(9),
+.tableFacturas td:nth-child(9) {
   min-width: 150px;
 }
 /* Fecha de Emisión */
-.table th:nth-child(10),
-.table td:nth-child(10) {
+.tableFacturas th:nth-child(10),
+.tableFacturas td:nth-child(10) {
   min-width: 120px;
 }
 
-thead {
-  background-color: var(--color-azul-marino);
+.tableFacturas thead {
+  background-color: var(--color-azul-oscuro);
   color: var(--color-blanco);
 }
 
-thead th {
+.tableFacturas thead th {
   font-weight: bold;
   padding: 1rem 0.5rem;
   font-size: 1rem;
   white-space: nowrap; /* Evita que el texto del header se rompa */
 }
 
-tbody tr {
+.tableFacturas tbody tr {
   border-bottom: 1px solid var(--color-gris-medio);
 }
 
-tbody tr:nth-child(2n) {
+.tableFacturas tbody tr:nth-child(2n) {
   background-color: #c7d3e2;
 }
 
-tbody tr:hover {
+.tableFacturas tbody tr:hover {
   transition: background 0.2s;
   background-color: var(--color-gris-claro);
 }
 
-tbody td {
+.tableFacturas tbody td {
   padding: 0.8rem 0.5rem;
   font-size: 0.9rem;
   word-break: break-word; /* Evita romper el layout con las palabras largas */
@@ -298,7 +297,7 @@ tbody td {
 /* Estilos para el estado de la factura */
 .status {
   padding: 0.3rem 0.8rem;
-  border-radius: 15px;
+  border-radius: 10px;
   font-size: 0.8rem;
   font-weight: bold;
   display: inline-block;
@@ -376,18 +375,18 @@ tbody td {
     margin-bottom: 2rem;
   }
 
-  .table th,
-  .table td {
+  .tableFacturas th,
+  .tableFacturas td {
     padding: 0.5rem 0.3rem;
     font-size: 0.8rem;
   }
 
-  .table th:nth-child(2),
-  .table td:nth-child(2),
-  .table th:nth-child(4),
-  .table td:nth-child(4),
-  .table th:nth-child(7),
-  .table td:nth-child(7) {
+  .tableFacturas th:nth-child(2),
+  .tableFacturas td:nth-child(2),
+  .tableFacturas th:nth-child(4),
+  .tableFacturas td:nth-child(4),
+  .tableFacturas th:nth-child(7),
+  .tableFacturas td:nth-child(7) {
     min-width: 80px;
   }
 

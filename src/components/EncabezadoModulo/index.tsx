@@ -11,8 +11,8 @@ export const EncabezadoModulo = ({
 }: EncabezadoModuloProps) => {
   return (
     <header className={styles.headerModule}>
-      <h2 className={styles.title}>{title}</h2>
-      <p className={styles.description}>{description}</p>
+      <h2 className={styles.moduleTitle}>{title}</h2>
+      <p className={styles.moduleDescription}>{description}</p>
     </header>
   );
 };

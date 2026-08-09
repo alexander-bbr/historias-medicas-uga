@@ -1,8 +1,11 @@
 .headerModule {
-  margin-bottom: 3rem;
+  margin-bottom: 5rem;
+}
+.moduleTitle {
+  font-size: 1.7rem;
 }
 
-.description {
-  margin-top: 0.5rem;
+.moduleDescription {
+  margin-top: 0.6rem;
   color: var(--color-gris-muy-oscuro);
 }
