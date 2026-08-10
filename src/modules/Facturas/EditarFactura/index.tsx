@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import styles from "./EditarFactura.module.css";
 import { useState, useEffect } from "react";
+import styles from "./EditarFactura.module.css";
 
 /* Funciones para la conexión con la BBDD */
 import {
@@ -102,12 +102,6 @@ export const EditarFactura = () => {
   );
   const [titularSeleccionado, setTitularSeleccionado] = useState<string>("");
   const [titularInput, setTitularInput] = useState<string>("");
-  const [idEmpresaSeleccionada, setIdEmpresaSeleccionada] = useState<
-    number | null
-  >(null);
-  const [idSeguroSeleccionado, setIdSeguroSeleccionado] = useState<
-    number | null
-  >(null);
 
   // Guardar la cédula original del paciente para validar cambios
   const [cedulaOriginalPaciente, setCedulaOriginalPaciente] = useState<
@@ -157,18 +151,16 @@ export const EditarFactura = () => {
         if (factura.empresa) {
           tipoIngreso = "EMPRESA";
           titularSelect = factura.empresa.nombre;
-          setIdEmpresaSeleccionada(factura.empresa.id_empresa);
           setTipoInputTitular("select");
         } else if (factura.seguro) {
           tipoIngreso = "SEGURO";
           titularSelect = factura.seguro.nombre;
-          setIdSeguroSeleccionado(factura.seguro.id_seguro);
           setTipoInputTitular("select");
         } else if (factura.nuevo_titular) {
           if (factura.tipo_ingreso === "EMPRESA") {
-            tipoIngreso = "NUEVA EMPRESA";
+            tipoIngreso = "EMPRESA";
           } else if (factura.tipo_ingreso === "SEGURO") {
-            tipoIngreso = "NUEVO SEGURO";
+            tipoIngreso = "SEGURO";
           } else {
             tipoIngreso = "PARTICULAR";
           }
@@ -265,8 +257,6 @@ export const EditarFactura = () => {
     // Resetear estados de titular
     setTitularSeleccionado("");
     setTitularInput("");
-    setIdEmpresaSeleccionada(null);
-    setIdSeguroSeleccionado(null);
 
     // Determinar qué mostrar en Titular
     if (value === "EMPRESA" || value === "SEGURO") {
@@ -283,21 +273,6 @@ export const EditarFactura = () => {
     const value = e.target.value;
     setTitularSeleccionado(value);
     setFormData((prev) => ({ ...prev, titular: value }));
-
-    // Buscar el ID de la empresa o seguro seleccionado
-    if (formData.tipo_ingreso === "EMPRESA") {
-      const empresa = empresas.find((e) => e.nombre === value);
-      if (empresa) {
-        setIdEmpresaSeleccionada(empresa.id_empresa);
-        setIdSeguroSeleccionado(null);
-      }
-    } else if (formData.tipo_ingreso === "SEGURO") {
-      const seguro = seguros.find((s) => s.nombre === value);
-      if (seguro) {
-        setIdSeguroSeleccionado(seguro.id_seguro);
-        setIdEmpresaSeleccionada(null);
-      }
-    }
   };
 
   // Manejar cambio en Titular (input)
