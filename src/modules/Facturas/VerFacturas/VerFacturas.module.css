@@ -265,6 +265,7 @@
 }
 
 .tableFacturas tbody tr:hover {
+  cursor: pointer;
   transition: background 0.2s;
   background-color: var(--color-gris-claro);
 }

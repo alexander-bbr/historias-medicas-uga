@@ -82,3 +82,31 @@ CREATE TABLE factura (
     CONSTRAINT fk_factura_historia FOREIGN KEY (id_historia) REFERENCES historia (id_historia),
     CONSTRAINT fk_factura_empresa FOREIGN KEY (id_empresa) REFERENCES empresa (id_empresa),CONSTRAINT fk_factura_seguro FOREIGN KEY (id_seguro) REFERENCES seguro (id_seguro)
 );
+
+
+-- Tabla de Usuarios
+CREATE TABLE usuario (
+    id_usuario SERIAL PRIMARY KEY,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    nombre VARCHAR(100),
+    apellido VARCHAR(100),
+    activo BOOLEAN DEFAULT true,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- Tabla de Permisos
+CREATE TABLE permiso (
+    id_permiso SERIAL PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion TEXT
+);
+
+
+-- Tabla de Usuario_Permiso (para relación N:M de usuario a permiso)
+CREATE TABLE usuario_permiso (
+    id_usuario INTEGER REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    id_permiso INTEGER REFERENCES permiso(id_permiso) ON DELETE CASCADE,
+    PRIMARY KEY (id_usuario, id_permiso)
+);

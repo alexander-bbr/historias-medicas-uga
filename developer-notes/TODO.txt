@@ -1,37 +1,36 @@
-- Del componente RegistrarFactura
+- Facturas
+
+  a. Ver Facturas
+
+    - Lo mejor es ordenar la tabla por Código de la Factura y/o por el Nro. Control. Creo que es mejor por el código del control, así no habrá problemas cuando haya una nota de crédito cuyo código pueda no estar en el orden que debería.
+
+    - Hay un bug al momento de buscar un factura, no me está regresando los registros que coincidan con la cédula del paciente.
+
+    - Probar la paginación de la página para ver si funciona
+
+
+  b. Registrar Factura
 
 
 
+  c. Editar Facturas
+
+    - Pensar bien como haremos cuando tenemos una factura donde ya no queremos que esté asociada a cierta historia médica.
+
+    - Estilizar mejor el mensaje de EditarFactura cuando no se especifica el código de la factura.
+
+    - Verificar un error al momento de cambiar el estado de la factura de PROCESADA a ANULADA o NOTA DE CREDITO, ya que creo que las está duplicando
+
+
+---
+
+
+- Rendimiento
 
 
 
-- Del componente EditarFacturas
+- Sign In
 
-  - Pensar bien como haremos cuando tenemos una factura donde ya no queremos que esté asociada a cierta historia médica.
+  - Al momento de inciar sesión, por alguna razón puedo voler al módulo Sign In y no deberia, ya que se supone que para eso incié sesión. Debería agregar una condicional para bloquearlo si hay un usuario autenticado.
 
-  - Estilizar mejor el mensaje de EditarFactura cuando no se especifica el código de la factura.
-
-  - Verificar un error al momento de cambiar el estado de la factura de PROCESADA a ANULADA o NOTA DE CREDITO, ya que creo que las está duplicando
-
-
-
-
-
-- Del componente VerFacturas
-
-  - Lo mejor es ordenar la tabla por Código de la Factura y/o por el Nro. Control. Creo que es mejor por el código del control, así no habrá problemas cuando haya una nota de crédito cuyo código pueda no estar en el orden que debería.
-
-  - Hay un bug al momento de buscar un factura, no me está regresando los registros que coincidan con la cédula del paciente.
-
-  - Probar la paginación de la página para ver si funciona
-
-  - Agregar el mouse:hover a las filas para que el usuario sepa que tiene que clickear
-
-
-
-
-- Del módulo de Rendimiento:
-
-  - Agregar el filtro de fechas.
-
-  - Estandarizar los estilos de la tabla de Rendimiento con la tabla de Ver Facturas.
+  - Debería crear un usuario para las trabajadoras y una para el doctor.

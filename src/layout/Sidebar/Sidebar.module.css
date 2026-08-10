@@ -8,31 +8,61 @@
   border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.sidebar ul {
-  list-style: none;
+/* === INFORMACIÓN DEL USUARIO === */
+.userInfo {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 1.3rem;
+  border-bottom: 2px solid var(--color-gris-oscuro);
+}
+.userInfo p {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
-.sidebar a {
+/* === LINKS === */
+ul {
+  list-style: none;
+  margin: 1rem 0 1rem;
+}
+
+li a {
   display: block;
-  padding: 0.85rem 1rem;
-  font-weight: bold;
+  padding: 14px 16px;
+  border-radius: 14px;
+  color: var(--primary-text-color);
   text-decoration: none;
-  color: var(--color-negro);
-  border-radius: 10px;
-  border: 1px solid var(--color-blanco);
+  font-weight: 600;
   transition:
-    border-color 0.2s ease,
+    background 0.2s ease,
     color 0.2s ease;
 }
 
-.sidebar li a:hover,
-.sidebar a:focus-visible {
-  border-color: var(--color-azul-marino);
+li a:hover {
+  background: rgba(53, 116, 211, 0.12);
+  color: var(--primary-color);
 }
 
-.active {
-  background-color: aqua;
+/* Botón de Cierre de Sesión */
+.logoutButton {
+  align-self: center;
+  display: block;
+  width: 85%;
+  padding: 0.6rem 1.2rem;
+  background-color: #707070;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  transition: background 0.2s;
+}
+
+.logoutButton:hover {
+  background: #565656;
 }

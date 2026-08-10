@@ -1,31 +1,43 @@
+// Configuración
 import { Routes, Route } from "react-router-dom";
+import { PrivateRoute } from "./PrivateRoute";
 
-// Inicio
-import { Home } from "../modules/Home/index.tsx";
+// Módulo - Sign In
+import { SignIn } from "../modules/SignIn";
 
-// Rendimiento
-import { Rendimiento } from "../modules/Rendimiento/index.tsx";
+// Módulo - Rendimiento
+import { Rendimiento } from "../modules/Rendimiento";
 
-// Facturas
-import { Facturas } from "../modules/Facturas/index.tsx";
-import { VerFacturas } from "../modules/Facturas/VerFacturas/index.tsx";
-import { RegistrarFactura } from "../modules/Facturas/RegistrarFactura/index.tsx";
-import { EditarFactura } from "../modules/Facturas/EditarFactura/index.tsx";
+// Módulo - Facturas
+import { Facturas } from "../modules/Facturas";
+import { VerFacturas } from "../modules/Facturas/VerFacturas";
+import { RegistrarFactura } from "../modules/Facturas/RegistrarFactura";
+import { EditarFactura } from "../modules/Facturas/EditarFactura";
+
+// Módulo - Inicio
+import { Home } from "../modules/Home";
 
 export const AppRoutes = () => {
   return (
     <Routes>
-      {/* Inicio */}
-      <Route path="/" element={<Home></Home>}></Route>
+      {/* Inicio (Ruta Pública) */}
+      <Route path="/" element={<Home />} />
 
-      {/* Rendimiento */}
-      <Route path="/rendimiento" element={<Rendimiento />} />
+      {/* Sign In (Ruta Pública) */}
+      <Route path="/sign-in" element={<SignIn />} />
 
-      {/* Facturas */}
-      <Route path="/facturas" element={<Facturas />}>
-        <Route path="ver-facturas" element={<VerFacturas />} />
-        <Route path="registrar-factura" element={<RegistrarFactura />} />
-        <Route path="editar-factura" element={<EditarFactura />} />
+      {/* Facturas (Rutas Protegidas) */}
+      <Route element={<PrivateRoute requiredPermission="facturas" />}>
+        <Route path="/facturas" element={<Facturas />}>
+          <Route path="ver-facturas" element={<VerFacturas />} />
+          <Route path="registrar-factura" element={<RegistrarFactura />} />
+          <Route path="editar-factura" element={<EditarFactura />} />
+        </Route>
+      </Route>
+
+      {/* Rendimiento (Ruta Protegida) */}
+      <Route element={<PrivateRoute requiredPermission="rendimiento" />}>
+        <Route path="/rendimiento" element={<Rendimiento />} />
       </Route>
     </Routes>
   );

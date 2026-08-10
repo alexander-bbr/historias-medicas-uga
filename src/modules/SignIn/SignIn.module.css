@@ -1,0 +1,94 @@
+.signIn {
+  width: 35%;
+  min-width: 400px;
+  margin: 3rem auto 5rem;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 2rem 2rem;
+  background-color: var(--color-blanco);
+}
+
+/* === TITLE === */
+.signIn h2 {
+  font-size: 1.8rem;
+  font-weight: bold;
+  text-align: center;
+  color: var(--color-negro);
+  margin-bottom: 2rem;
+}
+
+/* === FORM === */
+.signIn form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.9rem;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.inputGroup label {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  color: #333;
+}
+
+.inputGroup input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #cdcdcd;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.inputGroup input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* Mensaje de error */
+.error {
+  text-align: center;
+  padding: 10px;
+  background-color: #fee;
+  border: 1px solid #fcc;
+  border-radius: 8px;
+  color: #c00;
+  font-size: 0.9rem;
+}
+
+.signInButton {
+  margin-top: 0.2rem;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  font-weight: bold;
+  cursor: pointer;
+  background-color: var(--color-azul);
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.signInButton:hover {
+  background-color: rgb(41, 91, 165);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
