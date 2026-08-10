@@ -410,14 +410,6 @@ export const EditarFactura = () => {
     setFormData((prev) => ({ ...prev, cedula_medico: cedula }));
   };
 
-  // Obtener nombre del médico seleccionado
-  const getMedicoNombre = () => {
-    const medico = medicos.find(
-      (m) => m.cedula_medico === Number(formData.cedula_medico),
-    );
-    return medico ? `${medico.nombres} ${medico.apellidos}` : "...";
-  };
-
   // Obtener cédula del médico seleccionado
   const getMedicoCedula = () => {
     const medico = medicos.find(
