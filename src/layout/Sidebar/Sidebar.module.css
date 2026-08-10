@@ -10,6 +10,7 @@
 
 /* === INFORMACIÓN DEL USUARIO === */
 .userInfo {
+  margin-top: 1.7rem;
   display: flex;
   flex-direction: column;
   justify-content: center;

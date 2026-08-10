@@ -350,6 +350,14 @@ export const RegistrarFactura = () => {
     return medico ? `${medico.nombres} ${medico.apellidos}` : "...";
   };
 
+  // Obtener cédula del médico seleccionado
+  const getMedicoCedula = () => {
+    const medico = medicos.find(
+      (m) => m.cedula_medico === Number(formData.cedula_medico),
+    );
+    return medico ? medico.cedula_medico.toString() : "...";
+  };
+
   // Validar formulario antes de enviar
   const validarFormulario = async () => {
     // SOLO validar campos obligatorios de factura
@@ -919,11 +927,11 @@ export const RegistrarFactura = () => {
 
       {/* === DATOS DEL MÉDICO === */}
       <fieldset>
-        <legend>Datos del Médico </legend>
+        <legend>Datos del Médico</legend>
 
-        {/* Cédula del Médico */}
+        {/* Select con Nombres del Médico */}
         <div className={styles.inputWrapper}>
-          <label htmlFor="cedula_medico">Cédula</label>
+          <label htmlFor="cedula_medico">Médico</label>
           <select
             id="cedula_medico"
             onChange={handleMedicoChange}
@@ -936,20 +944,20 @@ export const RegistrarFactura = () => {
             {!historiaEncontrada &&
               medicos.map((medico) => (
                 <option key={medico.cedula_medico} value={medico.cedula_medico}>
-                  {medico.cedula_medico}
+                  {medico.nombres} {medico.apellidos}
                 </option>
               ))}
           </select>
         </div>
 
-        {/* Nombre completo del Médico */}
+        {/* Input con Cédula del Médico (desactivado) */}
         <div className={styles.inputWrapper}>
-          <label htmlFor="nombre_medico">Nombres</label>
+          <label htmlFor="cedula_medico_display">Cédula</label>
           <input
-            id="nombre_medico"
+            id="cedula_medico_display"
             className={styles.disabledInput}
             type="text"
-            value={getMedicoNombre()}
+            value={getMedicoCedula()}
             disabled
           />
         </div>

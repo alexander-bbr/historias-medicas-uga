@@ -42,7 +42,9 @@ export const Sidebar = () => {
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
 
-        <p>{user.nombre}</p>
+        <p>
+          {user.nombre} {user.apellido}
+        </p>
       </section>
 
       {/* === LINKS === */}

@@ -418,7 +418,14 @@ export const EditarFactura = () => {
     return medico ? `${medico.nombres} ${medico.apellidos}` : "...";
   };
 
-  // Validar formulario antes de enviar
+  // Obtener cédula del médico seleccionado
+  const getMedicoCedula = () => {
+    const medico = medicos.find(
+      (m) => m.cedula_medico === Number(formData.cedula_medico),
+    );
+    return medico ? medico.cedula_medico.toString() : "...";
+  };
+
   // Validar formulario antes de enviar
   const validarFormulario = async () => {
     // Validar campos obligatorios de factura
@@ -580,7 +587,6 @@ export const EditarFactura = () => {
         const cedulaNumero = Number(formData.cedula_paciente);
 
         // === PASO CRÍTICO: Asegurar que el paciente existe ===
-        // Buscar el paciente con la cédula actual
         const pacienteBuscado = await buscarPaciente(formData.cedula_paciente);
 
         if (pacienteBuscado) {
@@ -1056,30 +1062,34 @@ export const EditarFactura = () => {
       <fieldset>
         <legend>Datos del Médico</legend>
 
+        {/* Select con Nombres del Médico */}
         <div className={styles.inputWrapper}>
-          <label htmlFor="cedula_medico">Cédula</label>
+          <label htmlFor="cedula_medico">Médico</label>
           <select
             id="cedula_medico"
             onChange={handleMedicoChange}
             value={formData.cedula_medico}
             disabled={cargando || validando}
           >
-            <option value="">...</option>
+            <option value="">
+              {historiaEncontrada ? "Cargado de la historia" : "..."}
+            </option>
             {medicos.map((medico) => (
               <option key={medico.cedula_medico} value={medico.cedula_medico}>
-                {medico.cedula_medico}
+                {medico.nombres} {medico.apellidos}
               </option>
             ))}
           </select>
         </div>
 
+        {/* Input con Cédula del Médico (desactivado) */}
         <div className={styles.inputWrapper}>
-          <label htmlFor="nombre_medico">Nombres</label>
+          <label htmlFor="cedula_medico_display">Cédula</label>
           <input
-            id="nombre_medico"
+            id="cedula_medico_display"
             className={styles.disabledInput}
             type="text"
-            value={getMedicoNombre()}
+            value={getMedicoCedula()}
             disabled
           />
         </div>
