@@ -30,6 +30,7 @@
   flex-grow: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1rem;
 }
 
@@ -159,4 +160,18 @@
   font-size: 1.2rem;
   text-align: center;
   color: var(--color-gris-muy-oscuro);
+}
+
+/* === IMPRESIÓN === */
+/* * Configuración visual para las impresiones de Rendimiento */
+@media print {
+  .contenedorPrincipal {
+    gap: 4rem;
+  }
+  .rendimientoControlPanel {
+    border: 2px solid #94a3b8;
+  }
+  .searchButton {
+    display: none;
+  }
 }

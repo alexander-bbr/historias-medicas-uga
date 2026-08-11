@@ -74,3 +74,18 @@ body {
     transform: translateY(0);
   }
 }
+
+/* === IMPRESIÓN === */
+/* * Configuración visual para las impresiones de Rendimiento */
+@media print {
+  /* * Ocultar todo lo innecesario */
+  #sidebar,
+  #footer {
+    display: none !important;
+  }
+
+  /* * Correción de estilos */
+  #main {
+    background-color: transparent !important;
+  }
+}
