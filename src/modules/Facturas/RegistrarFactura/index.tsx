@@ -20,7 +20,7 @@ import {
 } from "../../../services/Facturas/registrarFacturaService";
 
 interface Medico {
-  cedula_medico: number;
+  cedula_medico: string;
   nombres: string;
   apellidos: string;
 }
@@ -345,9 +345,9 @@ export const RegistrarFactura = () => {
   // Obtener cédula del médico seleccionado
   const getMedicoCedula = () => {
     const medico = medicos.find(
-      (m) => m.cedula_medico === Number(formData.cedula_medico),
+      (m) => m.cedula_medico === formData.cedula_medico,
     );
-    return medico ? medico.cedula_medico.toString() : "...";
+    return medico ? medico.cedula_medico : "...";
   };
 
   // Validar formulario antes de enviar
@@ -492,7 +492,7 @@ export const RegistrarFactura = () => {
         // 2a. Si el paciente no existe, guardarlo
         if (!pacienteEncontrado) {
           await guardarPaciente({
-            cedula_paciente: Number(formData.cedula_paciente),
+            cedula_paciente: formData.cedula_paciente,
             nombres: formData.nombres_paciente,
             apellidos: formData.apellidos_paciente,
             fecha_nacimiento: formData.fecha_nacimiento || null,
@@ -503,10 +503,8 @@ export const RegistrarFactura = () => {
 
         // 2b. Guardar historia médica
         const historiaData = {
-          cedula_medico: formData.cedula_medico
-            ? Number(formData.cedula_medico)
-            : null,
-          cedula_paciente: Number(formData.cedula_paciente),
+          cedula_medico: formData.cedula_medico || null,
+          cedula_paciente: formData.cedula_paciente,
           fecha_ingreso: formData.fecha_ingreso || null,
           fecha_egreso: formData.fecha_egreso || null,
           diagnostico: formData.diagnostico || null,
@@ -931,7 +929,9 @@ export const RegistrarFactura = () => {
             disabled={cargando || validando || !!historiaEncontrada}
           >
             <option value="">
-              {historiaEncontrada ? "Cargado de la historia" : "..."}
+              {historiaEncontrada
+                ? "Cargado de la historia"
+                : "Seleccionar médico..."}
             </option>
             {!historiaEncontrada &&
               medicos.map((medico) => (
@@ -989,7 +989,7 @@ export const RegistrarFactura = () => {
                   </div>
                 ) : (
                   <div className={styles.warning}>
-                    <p>⚠️ Historia Médica no econtrada.</p>
+                    <p>⚠️ Historia Médica no encontrada.</p>
                     <p>Se creará una nueva.</p>
                   </div>
                 )}
@@ -1068,12 +1068,19 @@ export const RegistrarFactura = () => {
           >
             <option value="">...</option>
             <option value="HOSPITALIZACION">HOSPITALIZACION</option>
+            <option value="HOSPITALIZACION (NEO)">HOSPITALIZACION (NEO)</option>
             <option value="CASO SOCIAL">CASO SOCIAL</option>
             <option value="MATERNIDAD">MATERNIDAD</option>
             <option value="CIRUGIA GENERAL">CIRUGIA GENERAL</option>
             <option value="CIRUGIA PEDIATRICA">CIRUGIA PEDIATRICA</option>
             <option value="UROLOGIA">UROLOGIA</option>
             <option value="OFTALMOLOGIA">OFTALMOLOGIA</option>
+            <option value="OTORRINOLARINGOLOGIA">OTORRINOLARINGOLOGIA</option>
+            <option value="TRAUMATOLOGIA">TRAUMATOLOGIA</option>
+            <option value="ONCOLOGIA">ONCOLOGIA</option>
+            <option value="NEUROLOGIA">NEUROLOGIA</option>
+            <option value="CARDIOVASCULAR">CARDIOVASCULAR</option>
+            <option value="GINECOLOGIA">GINECOLOGIA</option>
           </select>
         </div>
 

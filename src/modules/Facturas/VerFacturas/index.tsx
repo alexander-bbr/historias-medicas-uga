@@ -33,8 +33,8 @@ export const VerFacturas = () => {
     ("PROCESADA" | "ANULADA" | "NOTA DE CREDITO")[]
   >(["PROCESADA", "ANULADA", "NOTA DE CREDITO"]);
 
-  // Ordenamiento (Fecha de Emisión DESC. por defecto)
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  // Ordenamiento (id_factura ASC. por defecto)
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(1);
@@ -137,9 +137,9 @@ export const VerFacturas = () => {
   const handleSortChange = (value: string) => {
     setCurrentPage(1);
     if (value === "1") {
-      setSortOrder("desc");
-    } else if (value === "2") {
       setSortOrder("asc");
+    } else if (value === "2") {
+      setSortOrder("desc");
     }
   };
 
@@ -285,11 +285,11 @@ export const VerFacturas = () => {
           Ordenar Por
           <select
             id="sorting"
-            value={sortOrder === "desc" ? "1" : "2"}
+            value={sortOrder === "asc" ? "1" : "2"}
             onChange={(e) => handleSortChange(e.target.value)}
           >
-            <option value="1">Fecha Emisión - Desc.</option>
-            <option value="2">Fecha Emisión - Asc.</option>
+            <option value="1">Código Factura - Asc.</option>
+            <option value="2">Código Factura - Desc.</option>
           </select>
         </label>
 
@@ -339,10 +339,10 @@ export const VerFacturas = () => {
                 <th>Código Factura</th>
                 <th>Código Control</th>
                 <th>Nro. Historia</th>
+                <th>Titular</th>
                 <th>Cédula (Paciente)</th>
                 <th>Nombres</th>
                 <th>Apellidos</th>
-                <th>Titular</th>
                 <th>Tipo Ingreso</th>
                 <th>Estatus</th>
                 <th>Fecha Emisión</th>
@@ -366,13 +366,14 @@ export const VerFacturas = () => {
                     <td>{factura.id_factura}</td>
                     <td>{factura.codigo_control}</td>
                     <td>{factura.id_historia || "N/A"}</td>
+                    <td>{getTitularMostrado(factura)}</td>
                     <td>
                       {factura.historia?.paciente?.cedula_paciente || "N/A"}
                     </td>
                     <td>{factura.historia?.paciente?.nombres || "N/A"}</td>
                     <td>{factura.historia?.paciente?.apellidos || "N/A"}</td>
-                    <td>{getTitularMostrado(factura)}</td>
                     <td>{getTipoIngresoMostrado(factura)}</td>
+
                     <td>
                       <span
                         className={`${styles.status} ${styles[factura.estatus.toLowerCase().replace(" ", "_")]}`}

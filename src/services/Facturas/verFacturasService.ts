@@ -35,14 +35,14 @@ export interface Factura {
     diagnostico: string;
     cirugia: string;
     plan: string;
-    cedula_medico: number;
+    cedula_medico: string;
     medico?: {
-      cedula_medico: number;
+      cedula_medico: string;
       nombres: string;
       apellidos: string;
     };
     paciente?: {
-      cedula_paciente: number;
+      cedula_paciente: string;
       nombres: string;
       apellidos: string;
       fecha_nacimiento: string;
@@ -99,7 +99,7 @@ export const facturaService = {
 
       switch (searchCriterion) {
         case "id_factura":
-          // id_factura es VARCHAR - búsqueda exacta con eq
+          // id_factura es VARCHAR - Búsqueda exacta con eq
           conditions.push(`id_factura=eq.${encodeURIComponent(cleanValue)}`);
           break;
         case "id_historia":
@@ -112,17 +112,11 @@ export const facturaService = {
           }
           break;
         case "cedula_paciente":
-          // cedula_paciente es INTEGER - validamos que sea número
-          if (/^\d+$/.test(cleanValue)) {
-            conditions.push(
-              `historia.paciente.cedula_paciente=eq.${cleanValue}`,
-            );
-          } else {
-            // Si no es número, no agregamos condición (no encontrará nada)
-            console.warn(
-              "El valor para cédula del paciente debe ser un número",
-            );
-          }
+          // cedula_paciente es VARCHAR - Búsqueda exacta con eq
+          conditions.push(
+            `cedula_paciente=eq.${encodeURIComponent(cleanValue)}`,
+          );
+          break;
           break;
       }
     }
@@ -132,8 +126,8 @@ export const facturaService = {
       url += `&${conditions.join("&")}`;
     }
 
-    // Ordenamiento
-    url += `&order=fecha_emision.${sortOrder}`;
+    // Ordenamiento - Por id_factura
+    url += `&order=id_factura.${sortOrder}`;
 
     // Paginación
     url += `&limit=${limit}&offset=${offset}`;
@@ -251,7 +245,8 @@ export const facturaService = {
       url += `&${conditions.join("&")}`;
     }
 
-    url += `&order=fecha_emision.${sortOrder}`;
+    // Ordenamiento - AHORA POR id_factura
+    url += `&order=id_factura.${sortOrder}`;
     url += `&limit=${limit}&offset=${offset}`;
 
     return supabaseRequest(url) as Promise<Factura[]>;

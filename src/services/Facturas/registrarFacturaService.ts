@@ -144,7 +144,7 @@ export const guardarPaciente = async (paciente: any) => {
 // ============================================
 
 // Actualizar paciente existente
-export const actualizarPaciente = async (cedula: number, datos: any) => {
+export const actualizarPaciente = async (cedula: string, datos: any) => {
   try {
     const data = await supabaseRequest(
       `paciente?cedula_paciente=eq.${cedula}`,

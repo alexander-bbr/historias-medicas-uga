@@ -2,7 +2,7 @@
 
 -- Tabla para los Médicos
 CREATE TABLE medico (
-    cedula_medico INTEGER PRIMARY KEY,
+    cedula_medico VARCHAR(50) PRIMARY KEY,
     nombres VARCHAR(70),
     apellidos VARCHAR(70),
     telefono VARCHAR(20),
@@ -13,7 +13,7 @@ CREATE TABLE medico (
 
 -- Tabla para los Pacientes
 CREATE TABLE paciente (
-    cedula_paciente INTEGER PRIMARY KEY,
+    cedula_paciente VARCHAR(50) PRIMARY KEY,
     nombres VARCHAR(70),
     apellidos VARCHAR(70),
     fecha_nacimiento DATE,
@@ -26,13 +26,13 @@ CREATE TABLE paciente (
 -- Tabla para las Historias Médicas
 CREATE TABLE historia (
     id_historia SERIAL PRIMARY KEY,
-    cedula_medico INTEGER NOT NULL,
-    cedula_paciente INTEGER NOT NULL,
+    cedula_medico VARCHAR(50) NOT NULL,
+    cedula_paciente VARCHAR(50) NOT NULL,
     fecha_ingreso DATE,
     fecha_egreso DATE,
     diagnostico TEXT,
     cirugia VARCHAR(2) CHECK (cirugia IN ('SI', 'NO')),
-    plan VARCHAR(50) CHECK (plan IN ('HOSPITALIZACION', 'CASO SOCIAL', 'MATERNIDAD', 'CIRUGIA GENERAL', 'CIRUGIA PEDIATRICA', 'UROLOGIA', 'OFTALMOLOGIA')),
+    plan VARCHAR(70),
     CONSTRAINT fk_historia_medico FOREIGN KEY (cedula_medico) REFERENCES medico (cedula_medico) ON UPDATE CASCADE,
     CONSTRAINT fk_historia_paciente FOREIGN KEY (cedula_paciente) REFERENCES paciente (cedula_paciente) ON UPDATE CASCADE
 );
@@ -79,7 +79,7 @@ CREATE TABLE factura (
     tasa_dolar_bcv DECIMAL(20, 4),
     estatus VARCHAR(20) CHECK (estatus IN ('PROCESADA', 'ANULADA', 'NOTA DE CREDITO')),
     motivo TEXT NULL, -- * Solo es diferente a NULL si estatus es ANULADA o NOTA DE CREDITO
-    CONSTRAINT fk_factura_historia FOREIGN KEY (id_historia) REFERENCES historia (id_historia),
+    CONSTRAINT fk_factura_historia FOREIGN KEY (id_historia) REFERENCES historia (id_historia) ON UPDATE CASCADE,
     CONSTRAINT fk_factura_empresa FOREIGN KEY (id_empresa) REFERENCES empresa (id_empresa),CONSTRAINT fk_factura_seguro FOREIGN KEY (id_seguro) REFERENCES seguro (id_seguro)
 );
 

@@ -21,7 +21,7 @@ import {
 import { facturaService } from "../../../services/Facturas/verFacturasService";
 
 interface Medico {
-  cedula_medico: number;
+  cedula_medico: string;
   nombres: string;
   apellidos: string;
 }
@@ -413,9 +413,9 @@ export const EditarFactura = () => {
   // Obtener cédula del médico seleccionado
   const getMedicoCedula = () => {
     const medico = medicos.find(
-      (m) => m.cedula_medico === Number(formData.cedula_medico),
+      (m) => m.cedula_medico === formData.cedula_medico,
     );
-    return medico ? medico.cedula_medico.toString() : "...";
+    return medico ? medico.cedula_medico : "...";
   };
 
   // Validar formulario antes de enviar
@@ -576,7 +576,7 @@ export const EditarFactura = () => {
 
       // 1. Si hay cédula de paciente, procesar paciente e historia
       if (formData.cedula_paciente) {
-        const cedulaNumero = Number(formData.cedula_paciente);
+        const cedulaNumero = formData.cedula_paciente;
 
         // === PASO CRÍTICO: Asegurar que el paciente existe ===
         const pacienteBuscado = await buscarPaciente(formData.cedula_paciente);
@@ -621,9 +621,7 @@ export const EditarFactura = () => {
           ...(historiaEncontrada && {
             id_historia: historiaEncontrada.id_historia,
           }),
-          cedula_medico: formData.cedula_medico
-            ? Number(formData.cedula_medico)
-            : null,
+          cedula_medico: formData.cedula_medico || null,
           cedula_paciente: cedulaNumero,
           fecha_ingreso: formData.fecha_ingreso || null,
           fecha_egreso: formData.fecha_egreso || null,
@@ -1064,7 +1062,9 @@ export const EditarFactura = () => {
             disabled={cargando || validando}
           >
             <option value="">
-              {historiaEncontrada ? "Cargado de la historia" : "..."}
+              {historiaEncontrada
+                ? "Cargado de la historia"
+                : "Seleccionar médico..."}
             </option>
             {medicos.map((medico) => (
               <option key={medico.cedula_medico} value={medico.cedula_medico}>
@@ -1144,12 +1144,19 @@ export const EditarFactura = () => {
           >
             <option value="">...</option>
             <option value="HOSPITALIZACION">HOSPITALIZACION</option>
+            <option value="HOSPITALIZACION (NEO)">HOSPITALIZACION (NEO)</option>
             <option value="CASO SOCIAL">CASO SOCIAL</option>
             <option value="MATERNIDAD">MATERNIDAD</option>
             <option value="CIRUGIA GENERAL">CIRUGIA GENERAL</option>
             <option value="CIRUGIA PEDIATRICA">CIRUGIA PEDIATRICA</option>
             <option value="UROLOGIA">UROLOGIA</option>
             <option value="OFTALMOLOGIA">OFTALMOLOGIA</option>
+            <option value="OTORRINOLARINGOLOGIA">OTORRINOLARINGOLOGIA</option>
+            <option value="TRAUMATOLOGIA">TRAUMATOLOGIA</option>
+            <option value="ONCOLOGIA">ONCOLOGIA</option>
+            <option value="NEUROLOGIA">NEUROLOGIA</option>
+            <option value="CARDIOVASCULAR">CARDIOVASCULAR</option>
+            <option value="GINECOLOGIA">GINECOLOGIA</option>
           </select>
         </div>
 

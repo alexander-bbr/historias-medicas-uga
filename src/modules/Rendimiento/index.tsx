@@ -460,6 +460,28 @@ export const Rendimiento = () => {
                 </tbody>
               </table>
             </div>
+
+            {/* Resumen de N° De Casos*/}
+            <div className={styles.tableWrapper}>
+              <table className={styles.tableRendimiento}>
+                <thead>
+                  <tr className={styles.tableName}>
+                    <th colSpan={8}>RESUMEN DE CASOS</th>
+                  </tr>
+                  <tr className={styles.headerRow}>
+                    <th className={styles.colTexto}>TIPO</th>
+                    <th className={styles.colNumber}>N° DE CASOS</th>
+                    <th className={styles.colNumber}>%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {/*
+                    TODO: Colocar el nro de casos de SEGUROS, EMPRESAS, HOSPITALIZACION y PLANES (Todo lo que no sea...)
+                    Luego del N° DE CASOS, iría el porcentaje, que se haría en relación al TOTAL de los casos
+                  */}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
       </section>
