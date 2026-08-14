@@ -929,9 +929,7 @@ export const RegistrarFactura = () => {
             disabled={cargando || validando || !!historiaEncontrada}
           >
             <option value="">
-              {historiaEncontrada
-                ? "Cargado de la historia"
-                : "Seleccionar médico..."}
+              {historiaEncontrada ? "Cargado de la historia" : "..."}
             </option>
             {!historiaEncontrada &&
               medicos.map((medico) => (

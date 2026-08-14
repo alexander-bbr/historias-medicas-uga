@@ -1062,9 +1062,7 @@ export const EditarFactura = () => {
             disabled={cargando || validando}
           >
             <option value="">
-              {historiaEncontrada
-                ? "Cargado de la historia"
-                : "Seleccionar médico..."}
+              {historiaEncontrada ? "Cargado de la historia" : "..."}
             </option>
             {medicos.map((medico) => (
               <option key={medico.cedula_medico} value={medico.cedula_medico}>

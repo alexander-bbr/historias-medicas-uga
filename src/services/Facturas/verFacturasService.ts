@@ -94,29 +94,48 @@ export const facturaService = {
 
     // Búsqueda por criterio - COINCIDENCIA EXACTA (eq)
     if (searchCriterion && searchValue) {
-      // Eliminar espacios en blanco al inicio y final
       const cleanValue = searchValue.trim();
 
       switch (searchCriterion) {
         case "id_factura":
-          // id_factura es VARCHAR - Búsqueda exacta con eq
           conditions.push(`id_factura=eq.${encodeURIComponent(cleanValue)}`);
           break;
         case "id_historia":
-          // id_historia es INTEGER - validamos que sea número
           if (/^\d+$/.test(cleanValue)) {
             conditions.push(`id_historia=eq.${cleanValue}`);
           } else {
-            // Si no es número, no agregamos condición (no encontrará nada)
             console.warn("El valor para id_historia debe ser un número");
           }
           break;
         case "cedula_paciente":
-          // cedula_paciente es VARCHAR - Búsqueda exacta con eq
-          conditions.push(
-            `cedula_paciente=eq.${encodeURIComponent(cleanValue)}`,
-          );
-          break;
+          // Para buscar por cédula, necesitamos usar un enfoque diferente
+          // Primero obtenemos los IDs de historia que tienen un paciente con esa cédula
+          if (cleanValue.length > 0) {
+            // Buscar pacientes con esa cédula
+            const pacientes = await supabaseRequest(
+              `paciente?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=cedula_paciente`,
+            );
+
+            if (pacientes && pacientes.length > 0) {
+              // Si encontramos el paciente, buscamos sus historias
+              const historias = await supabaseRequest(
+                `historia?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=id_historia`,
+              );
+
+              if (historias && historias.length > 0) {
+                const idsHistoria = historias
+                  .map((h: any) => h.id_historia)
+                  .join(",");
+                conditions.push(`id_historia=in.(${idsHistoria})`);
+              } else {
+                // Si no tiene historias, no encontrará nada
+                conditions.push(`id_historia=eq.-1`); // Condición que nunca se cumple
+              }
+            } else {
+              // Si no existe el paciente, no encontrará nada
+              conditions.push(`id_historia=eq.-1`);
+            }
+          }
           break;
       }
     }
@@ -168,10 +187,28 @@ export const facturaService = {
             }
             break;
           case "cedula_paciente":
-            if (/^\d+$/.test(cleanValue)) {
-              countConditions.push(
-                `historia.paciente.cedula_paciente=eq.${cleanValue}`,
+            if (cleanValue.length > 0) {
+              // Para el count, usamos el mismo enfoque
+              const pacientes = await supabaseRequest(
+                `paciente?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=cedula_paciente`,
               );
+
+              if (pacientes && pacientes.length > 0) {
+                const historias = await supabaseRequest(
+                  `historia?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=id_historia`,
+                );
+
+                if (historias && historias.length > 0) {
+                  const idsHistoria = historias
+                    .map((h: any) => h.id_historia)
+                    .join(",");
+                  countConditions.push(`id_historia=in.(${idsHistoria})`);
+                } else {
+                  countConditions.push(`id_historia=eq.-1`);
+                }
+              } else {
+                countConditions.push(`id_historia=eq.-1`);
+              }
             }
             break;
         }
@@ -232,10 +269,27 @@ export const facturaService = {
           }
           break;
         case "cedula_paciente":
-          if (/^\d+$/.test(cleanValue)) {
-            conditions.push(
-              `historia.paciente.cedula_paciente=eq.${cleanValue}`,
+          if (cleanValue.length > 0) {
+            const pacientes = await supabaseRequest(
+              `paciente?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=cedula_paciente`,
             );
+
+            if (pacientes && pacientes.length > 0) {
+              const historias = await supabaseRequest(
+                `historia?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=id_historia`,
+              );
+
+              if (historias && historias.length > 0) {
+                const idsHistoria = historias
+                  .map((h: any) => h.id_historia)
+                  .join(",");
+                conditions.push(`id_historia=in.(${idsHistoria})`);
+              } else {
+                conditions.push(`id_historia=eq.-1`);
+              }
+            } else {
+              conditions.push(`id_historia=eq.-1`);
+            }
           }
           break;
       }
@@ -245,7 +299,6 @@ export const facturaService = {
       url += `&${conditions.join("&")}`;
     }
 
-    // Ordenamiento - AHORA POR id_factura
     url += `&order=id_factura.${sortOrder}`;
     url += `&limit=${limit}&offset=${offset}`;
 
@@ -285,10 +338,27 @@ export const facturaService = {
           }
           break;
         case "cedula_paciente":
-          if (/^\d+$/.test(cleanValue)) {
-            conditions.push(
-              `historia.paciente.cedula_paciente=eq.${cleanValue}`,
+          if (cleanValue.length > 0) {
+            const pacientes = await supabaseRequest(
+              `paciente?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=cedula_paciente`,
             );
+
+            if (pacientes && pacientes.length > 0) {
+              const historias = await supabaseRequest(
+                `historia?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=id_historia`,
+              );
+
+              if (historias && historias.length > 0) {
+                const idsHistoria = historias
+                  .map((h: any) => h.id_historia)
+                  .join(",");
+                conditions.push(`id_historia=in.(${idsHistoria})`);
+              } else {
+                conditions.push(`id_historia=eq.-1`);
+              }
+            } else {
+              conditions.push(`id_historia=eq.-1`);
+            }
           }
           break;
       }

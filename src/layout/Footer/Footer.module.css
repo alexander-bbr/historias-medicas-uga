@@ -1,7 +1,7 @@
 .footer {
   background: var(--color-gris-muy-oscuro);
   color: var(--color-blanco);
-  padding: 1.8rem 0 1.25rem;
+  padding: 3.5rem 0 3.5rem;
   font-size: 0.95rem;
   display: flex;
   flex-direction: column;
@@ -16,5 +16,5 @@
 }
 
 .footer p:nth-child(2) {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
 }

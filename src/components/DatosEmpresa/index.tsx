@@ -10,7 +10,7 @@ export const DatosEmpresa = () => {
         alt="Isotipo de la Clínica UGA, C.A."
       />
       <p className={styles.companyName}>Clínica UGA, C.A.</p>
-      <p className={styles.rif}>R.I.F.: J-309594117</p>
+      <p className={styles.rif}>RIF.: J-309594117</p>
     </div>
   );
 };

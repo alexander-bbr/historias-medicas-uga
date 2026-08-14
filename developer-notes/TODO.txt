@@ -2,8 +2,6 @@
 
   a. Ver Facturas
 
-    - Hay un bug al momento de buscar un factura, no me está regresando los registros que coincidan con la cédula del paciente.
-
     - Probar la paginación de la página para ver si funciona.
     
 
@@ -16,8 +14,6 @@
     - Pensar bien como haremos cuando tenemos una factura donde ya no queremos que esté asociada a cierta historia médica.
 
     - Estilizar mejor el mensaje de EditarFactura cuando no se especifica el código de la factura.
-
-    - Verificar un error al momento de cambiar el estado de la factura de PROCESADA a ANULADA o NOTA DE CREDITO, ya que creo que las está duplicando
 
 
 ---
