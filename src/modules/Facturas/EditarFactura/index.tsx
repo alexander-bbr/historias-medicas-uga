@@ -86,7 +86,6 @@ export const EditarFactura = () => {
   const [pacienteEncontrado, setPacienteEncontrado] = useState<any>(null);
   const [historiaEncontrada, setHistoriaEncontrada] = useState<any>(null);
   const [mostrarMotivo, setMostrarMotivo] = useState(false);
-  const [mostrarPlan, setMostrarPlan] = useState(true);
   const [cargando, setCargando] = useState(false);
   const [cargandoDatos, setCargandoDatos] = useState(true);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
@@ -204,15 +203,6 @@ export const EditarFactura = () => {
           setMostrarMotivo(true);
         }
 
-        // Determinar si mostrar el plan
-        const tipoIngresoMostrarPlan =
-          tipoIngreso === "EMPRESA" ||
-          tipoIngreso === "NUEVA EMPRESA" ||
-          tipoIngreso === "PARTICULAR" ||
-          tipoIngreso === "SEGURO" ||
-          tipoIngreso === "NUEVO SEGURO";
-        setMostrarPlan(tipoIngresoMostrarPlan);
-
         // Si tiene historia asociada
         if (factura.historia) {
           const historia = factura.historia;
@@ -274,9 +264,6 @@ export const EditarFactura = () => {
     } else {
       setTipoInputTitular("input");
     }
-
-    // Determinar si mostrar el Plan (todos los tipos de ingreso tienen plan ahora)
-    setMostrarPlan(true);
 
     // Si cambia el tipo de ingreso y el plan actual no es válido para el nuevo tipo, limpiarlo
     const esSeguro = value === "SEGURO" || value === "NUEVO SEGURO";
