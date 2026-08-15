@@ -16,7 +16,7 @@
   font-size: 1.8rem;
   font-weight: bold;
   text-align: center;
-  color: var(--color-negro);
+  color: var(--black-color);
   margin-bottom: 2rem;
 }
 
@@ -77,7 +77,7 @@
   letter-spacing: 1px;
   font-weight: bold;
   cursor: pointer;
-  background-color: var(--color-azul);
+  background-color: var(--blue-color);
   color: white;
   transition: all 0.3s ease;
 }

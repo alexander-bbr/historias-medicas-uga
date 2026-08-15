@@ -40,7 +40,7 @@ export const buscarHistoria = async (idHistoria: string) => {
 export const obtenerMedicos = async () => {
   try {
     const data = await supabaseRequest(
-      "medico?select=cedula_medico,nombres,apellidos&estado_medico=eq.activo",
+      "medico?select=cedula_medico,nombres,apellidos&estado_medico=eq.activo&order=nombres.asc",
     );
     return data;
   } catch (error) {

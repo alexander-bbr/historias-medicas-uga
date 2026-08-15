@@ -34,11 +34,11 @@
 
 .option svg {
   margin-bottom: 1rem;
-  color: var(--color-azul);
+  color: var(--blue-color);
 }
 
 .optionTitle {
-  color: var(--color-negro);
+  color: var(--black-color);
   font-size: 1.2rem;
   margin-bottom: 8px;
 }

@@ -6,7 +6,7 @@
 }
 
 :root {
-  /* Colores principales de Interfaz */
+  /* Colores del sistema */
   --color-azul-marino: rgb(53, 116, 211);
   --color-azul-oscuro: #2546a0;
   --color-blanco: #ffffff;
@@ -14,12 +14,14 @@
   --color-gris-oscuro: #959596;
   --color-gris-muy-oscuro: #4e4e4e;
 
+  /* Colores de los textos */
+  --first-text-color: #161616;
+  --secondary-text-color: #ffffff;
+  --tertiary-text-color: #ffffffd3;
+
   /* Colores de acciones */
-  --color-azul: rgb(53, 116, 211);
-  --color-negro: #161616;
-  --color-rojo-error: #dc2626;
-  --color-verde-exito: #10b981;
-  --color-amarillo-advertencia: #f59e0b;
+  --blue-color: rgb(53, 116, 211);
+  --black-color: #161616;
 }
 
 body {

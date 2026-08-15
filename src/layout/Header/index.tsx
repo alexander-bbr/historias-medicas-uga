@@ -14,7 +14,7 @@ export const Header = () => {
         <div className={styles.softwareNameWrapper}>
           <h1 className={styles.softwareName}>Historias Médicas</h1>
           <p className={styles.softwareDescription}>
-            Plataforma de Gestión Administrativa
+            Aplicación de Gestión Administrativa
           </p>
         </div>
       </div>

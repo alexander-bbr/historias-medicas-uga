@@ -39,7 +39,7 @@
   width: min-content;
   align-self: center;
   padding: 0.6rem 1.2rem;
-  background: var(--color-azul);
+  background: var(--blue-color);
   color: white;
   border: none;
   border-radius: 8px;

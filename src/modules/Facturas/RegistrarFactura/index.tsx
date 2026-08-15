@@ -131,6 +131,15 @@ export const RegistrarFactura = () => {
     } else {
       setTipoInputTitular("input");
     }
+
+    // Si cambia a un tipo de ingreso que es seguro y el plan actual no es HOSPITALIZACION
+    if (
+      (value === "SEGURO" || value === "NUEVO SEGURO") &&
+      formData.plan &&
+      formData.plan !== "HOSPITALIZACION"
+    ) {
+      setFormData((prev) => ({ ...prev, plan: "HOSPITALIZACION" }));
+    }
   };
 
   // Manejar cambio en Titular (select)
@@ -368,7 +377,7 @@ export const RegistrarFactura = () => {
       return false;
     }
 
-    // === NUEVA VALIDACIÓN: Si hay paciente, debe haber médico ===
+    // Si hay paciente, debe haber médico
     if (formData.cedula_paciente && !formData.cedula_medico) {
       alert("Si registras un paciente, debes seleccionar un médico");
       return false;
@@ -566,9 +575,20 @@ export const RegistrarFactura = () => {
     }
   };
 
+  // Prevenir el envío del formulario al presionar ENTER
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+    }
+  };
+
   /* === RENDERIZADO === */
   return (
-    <form onSubmit={handleSubmit} className={`${styles.form} content`}>
+    <form
+      onSubmit={handleSubmit}
+      onKeyDown={handleKeyDown}
+      className={`${styles.form} content`}
+    >
       <h2 className={styles.formTitle}>Registrar Factura</h2>
 
       {/* === DATOS DE LA FACTURA === */}
@@ -648,7 +668,7 @@ export const RegistrarFactura = () => {
               onChange={handleTitularSelectChange}
               disabled={cargando || validando}
             >
-              <option value="">Seleccionar...</option>
+              <option value="">...</option>
               {formData.tipo_ingreso === "EMPRESA" &&
                 empresas.map((empresa) => (
                   <option key={empresa.id_empresa} value={empresa.nombre}>
@@ -669,6 +689,15 @@ export const RegistrarFactura = () => {
               value={titularInput}
               onChange={handleTitularInputChange}
               disabled={cargando || validando}
+              placeholder={
+                formData.tipo_ingreso === "PARTICULAR"
+                  ? "Nombre del particular"
+                  : formData.tipo_ingreso === "NUEVA EMPRESA"
+                    ? "Nombre de la nueva empresa"
+                    : formData.tipo_ingreso === "NUEVO SEGURO"
+                      ? "Nombre del nuevo seguro"
+                      : ""
+              }
             />
           )}
         </div>
@@ -1065,20 +1094,41 @@ export const RegistrarFactura = () => {
             disabled={cargando || validando || !!historiaEncontrada}
           >
             <option value="">...</option>
-            <option value="HOSPITALIZACION">HOSPITALIZACION</option>
-            <option value="HOSPITALIZACION (NEO)">HOSPITALIZACION (NEO)</option>
-            <option value="CASO SOCIAL">CASO SOCIAL</option>
-            <option value="MATERNIDAD">MATERNIDAD</option>
-            <option value="CIRUGIA GENERAL">CIRUGIA GENERAL</option>
-            <option value="CIRUGIA PEDIATRICA">CIRUGIA PEDIATRICA</option>
-            <option value="UROLOGIA">UROLOGIA</option>
-            <option value="OFTALMOLOGIA">OFTALMOLOGIA</option>
-            <option value="OTORRINOLARINGOLOGIA">OTORRINOLARINGOLOGIA</option>
-            <option value="TRAUMATOLOGIA">TRAUMATOLOGIA</option>
-            <option value="ONCOLOGIA">ONCOLOGIA</option>
-            <option value="NEUROLOGIA">NEUROLOGIA</option>
-            <option value="CARDIOVASCULAR">CARDIOVASCULAR</option>
-            <option value="GINECOLOGIA">GINECOLOGIA</option>
+            {formData.tipo_ingreso === "SEGURO" ||
+            formData.tipo_ingreso === "NUEVO SEGURO" ? (
+              /*
+                
+                * OPCIONES PARA SEGURO
+              
+              */
+              <option value="HOSPITALIZACION">HOSPITALIZACION</option>
+            ) : (
+              /*
+                
+                * OPCIONES PARA EMRESA Y PARTICULARES
+              
+              */
+              <>
+                <option value="HOSPITALIZACION">HOSPITALIZACION</option>
+                <option value="HOSPITALIZACION (NEO)">
+                  HOSPITALIZACION (NEO)
+                </option>
+                <option value="CASO SOCIAL">CASO SOCIAL</option>
+                <option value="MATERNIDAD">MATERNIDAD</option>
+                <option value="CIRUGIA GENERAL">CIRUGIA GENERAL</option>
+                <option value="CIRUGIA PEDIATRICA">CIRUGIA PEDIATRICA</option>
+                <option value="UROLOGIA">UROLOGIA</option>
+                <option value="OFTALMOLOGIA">OFTALMOLOGIA</option>
+                <option value="OTORRINOLARINGOLOGIA">
+                  OTORRINOLARINGOLOGIA
+                </option>
+                <option value="TRAUMATOLOGIA">TRAUMATOLOGIA</option>
+                <option value="ONCOLOGIA">ONCOLOGIA</option>
+                <option value="NEUROLOGIA">NEUROLOGIA</option>
+                <option value="CARDIOVASCULAR">CARDIOVASCULAR</option>
+                <option value="GINECOLOGIA">GINECOLOGIA</option>
+              </>
+            )}
           </select>
         </div>
 

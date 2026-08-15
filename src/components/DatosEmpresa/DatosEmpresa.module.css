@@ -1,6 +1,5 @@
 .companyNameData {
-  margin: 2rem 0 0;
-  color: var(--color-blanco);
+  margin: 1rem 0 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -15,9 +14,12 @@
 
 .companyName {
   font-weight: bold;
-  font-size: 1rem;
+  font-size: 0.9rem;
+  color: var(--secondary-text-color);
 }
 
 .rif {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--tertiary-text-color);
 }

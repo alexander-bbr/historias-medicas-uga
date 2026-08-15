@@ -1,5 +1,5 @@
 import styles from "./Home.module.css";
-import placeholderImage from "../../assets/images//placeholder-image-2.png";
+import placeholderImage from "../../assets/images//placeholder-image.png";
 
 export const Home = () => {
   return (
