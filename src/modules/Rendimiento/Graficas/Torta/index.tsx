@@ -61,7 +61,8 @@ export const Torta = ({ datos }: TortaProps) => {
             labelLine={true}
             label={({ name, percent, value }) => {
               // Mostrar nombre, porcentaje Y valor numérico
-              const percentage = (percent * 100).toFixed(0);
+              // Usamos percent ?? 0 para asegurar que nunca sea undefined
+              const percentage = ((percent ?? 0) * 100).toFixed(0);
               return `${name}: ${percentage}% (${value} casos)`;
             }}
             outerRadius={150}

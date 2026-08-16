@@ -31,6 +31,19 @@ export interface FiltrosRendimiento {
   fechaHasta?: string;
 }
 
+// Definir el tipo para los datos de categorías
+type DatosCategoria = {
+  [mes: string]: number;
+};
+
+type DatosResumen = {
+  empresa: DatosCategoria;
+  seguro: DatosCategoria;
+  hospitalizacion: DatosCategoria;
+  casosSociales: DatosCategoria;
+  planes: DatosCategoria;
+};
+
 export const rendimientoService = {
   /**
    * Obtiene el rendimiento agrupado por empresas
@@ -527,12 +540,12 @@ export const rendimientoService = {
       });
 
       const mesesSet = new Set<string>();
-      const datosPorCategoria = {
-        empresa: {} as { [mes: string]: number },
-        seguro: {} as { [mes: string]: number },
-        hospitalizacion: {} as { [mes: string]: number },
-        casosSociales: {} as { [mes: string]: number },
-        planes: {} as { [mes: string]: number },
+      const datosPorCategoria: DatosResumen = {
+        empresa: {},
+        seguro: {},
+        hospitalizacion: {},
+        casosSociales: {},
+        planes: {},
       };
 
       facturas.forEach((factura: any) => {
@@ -544,7 +557,7 @@ export const rendimientoService = {
         const idHistoria = factura.id_historia;
         const plan = mapaPlanPorHistoria.get(idHistoria);
 
-        let categoria = "";
+        let categoria: keyof DatosResumen | "" = "";
 
         if (tipoIngreso === "EMPRESA") {
           categoria = "empresa";
@@ -576,8 +589,8 @@ export const rendimientoService = {
       const resultado = {
         mesesKeys: mesesKeysOrdenados,
         meses: mesesKeysOrdenados.map((mesKey) => {
-          const [year, month] = mesKey.split("-");
-          return this.getNombreMes(parseInt(month) - 1, parseInt(year));
+          const [, month] = mesKey.split("-");
+          return this.getNombreMes(parseInt(month) - 1);
         }),
         datos: {
           empresa: this.calcularTotalesPorCategoria(
@@ -735,10 +748,10 @@ export const rendimientoService = {
    * Calcula los totales por categoría para cada mes
    */
   calcularTotalesPorCategoria(
-    datos: { [mes: string]: number },
+    datos: DatosCategoria,
     mesesOrdenados: string[],
-  ): { [mes: string]: number; total: number } {
-    const resultado: { [mes: string]: number; total: number } = { total: 0 };
+  ): DatosCategoria & { total: number } {
+    const resultado: DatosCategoria & { total: number } = { total: 0 };
 
     mesesOrdenados.forEach((mes) => {
       resultado[mes] = datos[mes] || 0;
