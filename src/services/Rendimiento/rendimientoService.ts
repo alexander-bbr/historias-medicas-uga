@@ -751,7 +751,7 @@ export const rendimientoService = {
   /**
    * Obtiene el nombre del mes en español
    */
-  getNombreMes(mes: number, anio: number): string {
+  getNombreMes(mes: number): string {
     const nombresMeses = [
       "ENERO",
       "FEBRERO",

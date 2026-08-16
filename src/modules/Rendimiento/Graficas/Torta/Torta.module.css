@@ -1,0 +1,16 @@
+.tortaChartContainer {
+  background-color: var(--color-blanco);
+  border-radius: 20px;
+  margin: auto;
+  width: 80%;
+  height: 600px;
+  padding: 2.5rem 2rem;
+}
+
+.tortaChartContainer h3 {
+  font-size: 1.4rem;
+  font-weight: bold;
+  text-align: center;
+  color: #1a1a2e;
+  margin-bottom: 2rem;
+}

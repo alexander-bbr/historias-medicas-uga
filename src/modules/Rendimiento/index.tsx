@@ -7,6 +7,8 @@ import type {
   FiltrosRendimiento,
 } from "../../services/Rendimiento/rendimientoService";
 import { EncabezadoModulo } from "../../components/EncabezadoModulo";
+import { Torta } from "./Graficas/Torta";
+import { Barras } from "./Graficas/Barras";
 
 export const Rendimiento = () => {
   /* === VARIABLES DE ESTADO === */
@@ -225,8 +227,8 @@ export const Rendimiento = () => {
 
     const { mesesKeys, datos } = resumenCasos;
     const categorias = [
-      { key: "empresa", label: "EMPRESA" },
-      { key: "seguro", label: "SEGURO" },
+      { key: "empresa", label: "EMPRESAS" },
+      { key: "seguro", label: "SEGUROS" },
       { key: "hospitalizacion", label: "HOSPITALIZACION" },
       { key: "casosSociales", label: "CASOS SOCIALES" },
       { key: "planes", label: "PLANES" },
@@ -534,7 +536,7 @@ export const Rendimiento = () => {
               <table className={styles.tableRendimiento}>
                 <thead>
                   <tr className={styles.tableName}>
-                    <th colSpan={3}>RENDIMIENTO DE LOS MÉDICOS POR PLANES</th>
+                    <th colSpan={3}>RENDIMIENTO DE MÉDICOS</th>
                   </tr>
                   <tr className={styles.headerRow}>
                     <th className={styles.colTexto}>MÉDICO</th>
@@ -597,6 +599,18 @@ export const Rendimiento = () => {
                 <tbody>{renderResumenCasos()}</tbody>
               </table>
             </div>
+
+            {/* Gráfica de Torta */}
+            {resumenCasos && <Torta datos={resumenCasos.datos} />}
+
+            {/* Gráfica de Barras */}
+            {resumenCasos && (
+              <Barras
+                datos={resumenCasos.datos}
+                meses={resumenCasos.meses}
+                mesesKeys={resumenCasos.mesesKeys}
+              />
+            )}
           </section>
         )}
       </section>

@@ -24,4 +24,6 @@
 
   - El resto de planes si tienen que ir en una tabla llamada Planes.
 
-  - Los casos sociales están disponibles para...
+  - Los casos sociales están disponibles para... (Preguntar).
+
+  - Las gráficas abarcan el número de casos por EMPRESAS, SEGUROS, HOSPITALIZACIONES, CASOS SOCIALES y PLANES

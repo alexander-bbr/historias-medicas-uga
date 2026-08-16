@@ -26,8 +26,10 @@
 
 ## Rendimiento
 
-  - Incluir los gráficos.
-
+- Incluir el cuadro de texto para colocar el análisis.
+- Preguntar si los casos sociales están disponibles para los tres tipos de ingreso, o solo para uno.
+- Preguntar si Hospitalizaciones (Neo) están disponibles para qué tipo de ingreso.
+- Preguntar si es necesario colocar otro estadística.
 
 ---
 
