@@ -26,16 +26,7 @@
 
 ## Rendimiento
 
-  - Incluir el resto de tablas.
-
-  - Incluir los gráficos gráfico.
-
-  - Para la tabla PLANES, tomar en cuenta solo PARTICULARES (EMPRESA Y PARTICULAR, NO CUENTAN SEGUROS)
-
-  - El plan de maternidad, moverlo a la tabla de planes.
-
-  - Meter cuantos casos sacó cada doctor en los planes.
-
+  - Incluir los gráficos.
 
 
 ---

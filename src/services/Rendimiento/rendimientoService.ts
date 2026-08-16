@@ -42,7 +42,6 @@ export const rendimientoService = {
       let query =
         "factura?select=id_empresa,suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,empresa(nombre)&tipo_ingreso=eq.EMPRESA&estatus=eq.PROCESADA";
 
-      // Agregar filtros de fecha si existen
       if (filtros?.fechaDesde) {
         query += `&fecha_emision=gte.${filtros.fechaDesde}`;
       }
@@ -268,7 +267,6 @@ export const rendimientoService = {
     filtros?: FiltrosRendimiento,
   ): Promise<TotalesRendimiento> {
     try {
-      // Primero obtenemos los id_historia con plan = CASO SOCIAL
       let queryHistorias = "historia?select=id_historia&plan=eq.CASO SOCIAL";
       const historias = await supabaseRequest(queryHistorias);
 
@@ -328,6 +326,7 @@ export const rendimientoService = {
 
   /**
    * Obtiene el rendimiento total de HOSPITALIZACION (solo totales)
+   * Incluye todos los tipos de ingreso: EMPRESA, PARTICULAR y SEGURO
    */
   async getRendimientoHospitalizacion(
     filtros?: FiltrosRendimiento,
@@ -392,78 +391,16 @@ export const rendimientoService = {
   },
 
   /**
-   * Obtiene el rendimiento total de MATERNIDAD (solo totales)
-   */
-  async getRendimientoMaternidad(
-    filtros?: FiltrosRendimiento,
-  ): Promise<TotalesRendimiento> {
-    try {
-      const queryHistorias = "historia?select=id_historia&plan=eq.MATERNIDAD";
-      const historias = await supabaseRequest(queryHistorias);
-
-      if (historias.length === 0) {
-        return this.getTotalesVacios();
-      }
-
-      const idsHistoria = historias.map((h: any) => h.id_historia).join(",");
-
-      let query = `factura?select=suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares&id_historia=in.(${idsHistoria})&estatus=eq.PROCESADA`;
-
-      if (filtros?.fechaDesde) {
-        query += `&fecha_emision=gte.${filtros.fechaDesde}`;
-      }
-      if (filtros?.fechaHasta) {
-        query += `&fecha_emision=lte.${filtros.fechaHasta}`;
-      }
-
-      const facturas = await supabaseRequest(query);
-
-      let totales: TotalesRendimiento = {
-        numero_total_casos: 0,
-        total_suministros: 0,
-        total_cobrables: 0,
-        total_medicamentos: 0,
-        total_honorarios_servicios: 0,
-        total_clinica: 0,
-        total_general: 0,
-      };
-
-      facturas.forEach((factura: any) => {
-        const suministros = Number(factura.suministros_hospitalarios) || 0;
-        const cobrables = Number(factura.servicios_cobrables) || 0;
-        const medicamentos = Number(factura.medicamentos) || 0;
-        const honorarios =
-          Number(factura.honorarios_medicos_y_servicios_auxiliares) || 0;
-
-        const totalClinica = suministros + cobrables + medicamentos;
-        const totalGeneral =
-          suministros + cobrables + medicamentos + honorarios;
-
-        totales.numero_total_casos += 1;
-        totales.total_suministros += suministros;
-        totales.total_cobrables += cobrables;
-        totales.total_medicamentos += medicamentos;
-        totales.total_honorarios_servicios += honorarios;
-        totales.total_clinica += totalClinica;
-        totales.total_general += totalGeneral;
-      });
-
-      return totales;
-    } catch (error) {
-      console.error("Error obteniendo rendimiento de maternidad:", error);
-      return this.getTotalesVacios();
-    }
-  },
-
-  /**
-   * Obtiene el rendimiento agrupado por PLANES (excluyendo HOSPITALIZACION, CASO SOCIAL y MATERNIDAD)
+   * Obtiene el rendimiento agrupado por PLANES
+   * SOLO para facturas con tipo_ingreso = PARTICULAR o EMPRESA
+   * Excluye HOSPITALIZACION y CASO SOCIAL (que ya tienen sus propias tablas)
    */
   async getRendimientoPorPlanes(
     filtros?: FiltrosRendimiento,
   ): Promise<RendimientoResponse> {
     try {
       const queryHistorias =
-        "historia?select=id_historia,plan&plan=not.in.(HOSPITALIZACION,CASO SOCIAL,MATERNIDAD)";
+        "historia?select=id_historia,plan&plan=not.in.(HOSPITALIZACION,CASO SOCIAL)";
       const historias = await supabaseRequest(queryHistorias);
 
       if (historias.length === 0) {
@@ -472,7 +409,7 @@ export const rendimientoService = {
 
       const idsHistoria = historias.map((h: any) => h.id_historia).join(",");
 
-      let query = `factura?select=suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,id_historia&id_historia=in.(${idsHistoria})&estatus=eq.PROCESADA`;
+      let query = `factura?select=suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,id_historia&id_historia=in.(${idsHistoria})&tipo_ingreso=in.(PARTICULAR,EMPRESA)&estatus=eq.PROCESADA`;
 
       if (filtros?.fechaDesde) {
         query += `&fecha_emision=gte.${filtros.fechaDesde}`;
@@ -552,6 +489,284 @@ export const rendimientoService = {
       console.error("Error obteniendo rendimiento por planes:", error);
       return { datos: [], totales: this.getTotalesVacios() };
     }
+  },
+
+  /**
+   * Obtiene el resumen de casos por mes para cada categoría
+   */
+  async getResumenCasosPorMes(filtros?: FiltrosRendimiento): Promise<{
+    meses: string[];
+    mesesKeys: string[];
+    datos: {
+      empresa: { [mes: string]: number; total: number };
+      seguro: { [mes: string]: number; total: number };
+      hospitalizacion: { [mes: string]: number; total: number };
+      casosSociales: { [mes: string]: number; total: number };
+      planes: { [mes: string]: number; total: number };
+    };
+  }> {
+    try {
+      let query =
+        "factura?select=id_factura,id_historia,tipo_ingreso,fecha_emision,estatus&estatus=eq.PROCESADA";
+
+      if (filtros?.fechaDesde) {
+        query += `&fecha_emision=gte.${filtros.fechaDesde}`;
+      }
+      if (filtros?.fechaHasta) {
+        query += `&fecha_emision=lte.${filtros.fechaHasta}`;
+      }
+
+      const facturas = await supabaseRequest(query);
+
+      const queryHistorias = "historia?select=id_historia,plan";
+      const historias = await supabaseRequest(queryHistorias);
+
+      const mapaPlanPorHistoria = new Map();
+      historias.forEach((h: any) => {
+        mapaPlanPorHistoria.set(h.id_historia, h.plan);
+      });
+
+      const mesesSet = new Set<string>();
+      const datosPorCategoria = {
+        empresa: {} as { [mes: string]: number },
+        seguro: {} as { [mes: string]: number },
+        hospitalizacion: {} as { [mes: string]: number },
+        casosSociales: {} as { [mes: string]: number },
+        planes: {} as { [mes: string]: number },
+      };
+
+      facturas.forEach((factura: any) => {
+        const fecha = new Date(factura.fecha_emision);
+        const mesKey = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
+        mesesSet.add(mesKey);
+
+        const tipoIngreso = factura.tipo_ingreso;
+        const idHistoria = factura.id_historia;
+        const plan = mapaPlanPorHistoria.get(idHistoria);
+
+        let categoria = "";
+
+        if (tipoIngreso === "EMPRESA") {
+          categoria = "empresa";
+        } else if (tipoIngreso === "SEGURO") {
+          categoria = "seguro";
+        } else if (plan === "HOSPITALIZACION") {
+          categoria = "hospitalizacion";
+        } else if (plan === "CASO SOCIAL") {
+          categoria = "casosSociales";
+        } else if (
+          (tipoIngreso === "PARTICULAR" || tipoIngreso === "EMPRESA") &&
+          plan &&
+          plan !== "HOSPITALIZACION" &&
+          plan !== "CASO SOCIAL"
+        ) {
+          categoria = "planes";
+        }
+
+        if (!categoria) return;
+
+        if (!datosPorCategoria[categoria][mesKey]) {
+          datosPorCategoria[categoria][mesKey] = 0;
+        }
+        datosPorCategoria[categoria][mesKey] += 1;
+      });
+
+      const mesesKeysOrdenados = Array.from(mesesSet).sort();
+
+      const resultado = {
+        mesesKeys: mesesKeysOrdenados,
+        meses: mesesKeysOrdenados.map((mesKey) => {
+          const [year, month] = mesKey.split("-");
+          return this.getNombreMes(parseInt(month) - 1, parseInt(year));
+        }),
+        datos: {
+          empresa: this.calcularTotalesPorCategoria(
+            datosPorCategoria.empresa,
+            mesesKeysOrdenados,
+          ),
+          seguro: this.calcularTotalesPorCategoria(
+            datosPorCategoria.seguro,
+            mesesKeysOrdenados,
+          ),
+          hospitalizacion: this.calcularTotalesPorCategoria(
+            datosPorCategoria.hospitalizacion,
+            mesesKeysOrdenados,
+          ),
+          casosSociales: this.calcularTotalesPorCategoria(
+            datosPorCategoria.casosSociales,
+            mesesKeysOrdenados,
+          ),
+          planes: this.calcularTotalesPorCategoria(
+            datosPorCategoria.planes,
+            mesesKeysOrdenados,
+          ),
+        },
+      };
+
+      return resultado;
+    } catch (error) {
+      console.error("Error obteniendo resumen de casos por mes:", error);
+      return {
+        meses: [],
+        mesesKeys: [],
+        datos: {
+          empresa: { total: 0 },
+          seguro: { total: 0 },
+          hospitalizacion: { total: 0 },
+          casosSociales: { total: 0 },
+          planes: { total: 0 },
+        },
+      };
+    }
+  },
+
+  /**
+   * Obtiene el rendimiento de médicos agrupado por médico y tipo de plan
+   * SOLO para planes (excluye HOSPITALIZACION y CASO SOCIAL)
+   * Incluye facturas con tipo_ingreso = PARTICULAR o EMPRESA
+   */
+  async getRendimientoMedicos(filtros?: FiltrosRendimiento): Promise<
+    {
+      cedula_medico: string;
+      medico: string;
+      tipo_caso: string;
+      numero_casos: number;
+    }[]
+  > {
+    try {
+      // 1. Obtener todas las facturas procesadas en el período
+      let query =
+        "factura?select=id_factura,id_historia,tipo_ingreso,fecha_emision,estatus&estatus=eq.PROCESADA";
+
+      if (filtros?.fechaDesde) {
+        query += `&fecha_emision=gte.${filtros.fechaDesde}`;
+      }
+      if (filtros?.fechaHasta) {
+        query += `&fecha_emision=lte.${filtros.fechaHasta}`;
+      }
+
+      const facturas = await supabaseRequest(query);
+
+      // 2. Obtener las historias con su médico y plan
+      const queryHistorias =
+        "historia?select=id_historia,cedula_medico,plan,medico(cedula_medico,nombres,apellidos)";
+      const historias = await supabaseRequest(queryHistorias);
+
+      // Crear mapas para relacionar datos
+      const mapaMedicoPorHistoria = new Map();
+      const mapaPlanPorHistoria = new Map();
+      const mapaMedicoInfo = new Map();
+
+      historias.forEach((h: any) => {
+        mapaMedicoPorHistoria.set(h.id_historia, h.cedula_medico);
+        mapaPlanPorHistoria.set(h.id_historia, h.plan);
+        if (h.medico) {
+          mapaMedicoInfo.set(h.cedula_medico, {
+            cedula_medico: h.cedula_medico,
+            nombres: h.medico.nombres || "",
+            apellidos: h.medico.apellidos || "",
+          });
+        }
+      });
+
+      // 3. Procesar cada factura para contar casos por médico y tipo
+      const conteoPorMedicoYTipo = new Map();
+
+      facturas.forEach((factura: any) => {
+        const idHistoria = factura.id_historia;
+        const cedulaMedico = mapaMedicoPorHistoria.get(idHistoria);
+        const plan = mapaPlanPorHistoria.get(idHistoria);
+        const tipoIngreso = factura.tipo_ingreso;
+
+        // Si no hay médico, ignorar
+        if (!cedulaMedico) return;
+
+        // SOLO incluir planes (excluir HOSPITALIZACION y CASO SOCIAL)
+        // Y solo para tipo_ingreso PARTICULAR o EMPRESA
+        if (
+          plan &&
+          plan !== "HOSPITALIZACION" &&
+          plan !== "CASO SOCIAL" &&
+          (tipoIngreso === "PARTICULAR" || tipoIngreso === "EMPRESA")
+        ) {
+          const tipoCaso = `PLAN - ${plan}`;
+
+          // Clave única: medicoId + tipoCaso
+          const key = `${cedulaMedico}|${tipoCaso}`;
+
+          if (!conteoPorMedicoYTipo.has(key)) {
+            const medicoInfo = mapaMedicoInfo.get(cedulaMedico) || {
+              nombres: "Médico",
+              apellidos: "sin nombre",
+            };
+            conteoPorMedicoYTipo.set(key, {
+              cedula_medico: cedulaMedico,
+              medico: `${medicoInfo.nombres} ${medicoInfo.apellidos}`.trim(),
+              tipo_caso: tipoCaso,
+              numero_casos: 0,
+            });
+          }
+
+          conteoPorMedicoYTipo.get(key).numero_casos += 1;
+        }
+      });
+
+      // 4. Convertir a array y ordenar
+      const resultados = Array.from(conteoPorMedicoYTipo.values());
+
+      // Ordenar: primero por médico (alfabético), luego por tipo de plan
+      resultados.sort((a, b) => {
+        // Primero por médico
+        const medicoCompare = a.medico.localeCompare(b.medico);
+        if (medicoCompare !== 0) return medicoCompare;
+
+        // Luego por tipo de plan
+        return a.tipo_caso.localeCompare(b.tipo_caso);
+      });
+
+      return resultados;
+    } catch (error) {
+      console.error("Error obteniendo rendimiento de médicos:", error);
+      return [];
+    }
+  },
+
+  /**
+   * Calcula los totales por categoría para cada mes
+   */
+  calcularTotalesPorCategoria(
+    datos: { [mes: string]: number },
+    mesesOrdenados: string[],
+  ): { [mes: string]: number; total: number } {
+    const resultado: { [mes: string]: number; total: number } = { total: 0 };
+
+    mesesOrdenados.forEach((mes) => {
+      resultado[mes] = datos[mes] || 0;
+      resultado.total += resultado[mes];
+    });
+
+    return resultado;
+  },
+
+  /**
+   * Obtiene el nombre del mes en español
+   */
+  getNombreMes(mes: number, anio: number): string {
+    const nombresMeses = [
+      "ENERO",
+      "FEBRERO",
+      "MARZO",
+      "ABRIL",
+      "MAYO",
+      "JUNIO",
+      "JULIO",
+      "AGOSTO",
+      "SEPTIEMBRE",
+      "OCTUBRE",
+      "NOVIEMBRE",
+      "DICIEMBRE",
+    ];
+    return nombresMeses[mes];
   },
 
   /**

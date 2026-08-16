@@ -129,7 +129,9 @@
   border: 2px solid #94a3b8;
 }
 /* Total */
-.filaTotal td {
+.filaTotal td,
+th.colTotal,
+td.colTotal {
   padding: 1rem;
   font-size: 1rem;
   font-weight: bold;

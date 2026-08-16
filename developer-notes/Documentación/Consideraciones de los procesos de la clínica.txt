@@ -12,6 +12,16 @@
 
 - Las notas de crédito sirven para pagar las facturas erradas (no son una nueva factura, son solo para saldar la deuda).
 
-- Los planes de la clínica solo están disponibles para Particulares y Empresas puede tener plan
+- Sobre el Módulo de Rendimiento.
 
-- Las hospitalizaciones están disponibles para Particulares, Empresas y Seguros.
+  - Los planes de la clínica solo están disponibles para Particulares y Empresas
+
+  - Las hospitalizaciones están disponibles para Particulares, Empresas y Seguros.
+
+  - Las hospitalizaciones tienen su propia tabla.
+
+  - Los casos sociales tienen su propia tabla.
+
+  - El resto de planes si tienen que ir en una tabla llamada Planes.
+
+  - Los casos sociales están disponibles para...
