@@ -5,7 +5,6 @@ import {
   crearMedico,
   verificarMedicoExistente,
 } from "../../../services/Medicos/registrarMedicoService";
-import { EncabezadoModulo } from "../../../components/EncabezadoModulo";
 
 export const RegistrarMedico = () => {
   const navigate = useNavigate();

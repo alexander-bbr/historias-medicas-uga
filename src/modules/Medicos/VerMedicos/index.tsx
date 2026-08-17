@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import styles from "./VerMedicos.module.css";
 import { medicoService } from "../../../services/Medicos/verMedicosService";
 import type { Medico } from "../../../services/Medicos/registrarMedicoService";
-import { EncabezadoModulo } from "../../../components/EncabezadoModulo";
 
 export const VerMedicos = () => {
   const navigate = useNavigate();
