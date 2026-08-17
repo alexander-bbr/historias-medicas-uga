@@ -11,7 +11,7 @@
   font-size: 1.8rem;
   font-weight: bold;
   text-align: center;
-  color: #1a1a2e;
+  color: var(--first-text-color);
   margin-bottom: 4rem;
 }
 

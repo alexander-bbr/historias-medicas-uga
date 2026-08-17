@@ -59,6 +59,11 @@ export const Sidebar = () => {
           {hasPermission("facturas") && <Link to="/facturas">Facturas</Link>}
         </li>
 
+        {/* Médicos */}
+        <li>
+          {hasPermission("medicos") && <Link to="/medicos">Médicos</Link>}
+        </li>
+
         {/* Rendimiento */}
         <li>
           {hasPermission("rendimiento") && (

@@ -37,6 +37,19 @@
   color: var(--tertiary-text-color);
 }
 
-.softwareDescription {
-  font-size: 1rem;
+/* === IMPRESIÓN === */
+/* * Configuración visual para las impresiones de Rendimiento */
+@media print {
+  .header {
+    padding: 0.3rem 2rem 1rem;
+    background-color: transparent;
+    border: 1px solid var(--color-azul-oscuro);
+  }
+
+  .softwareName {
+    color: var(--first-text-color);
+  }
+  .softwareDescription {
+    color: var(--first-text-color);
+  }
 }

@@ -9,3 +9,18 @@
   margin-top: 0.6rem;
   color: var(--color-gris-muy-oscuro);
 }
+
+/* === IMPRESIÓN === */
+/* * Configuración visual para las impresiones de Rendimiento */
+@media print {
+  .headerModule {
+    margin: 2rem 0 4rem;
+    text-align: center;
+  }
+  .moduleTitle {
+    font-size: 1.9rem;
+  }
+  .moduleDescription {
+    font-size: 1.1rem;
+  }
+}

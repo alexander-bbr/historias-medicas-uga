@@ -1,0 +1,122 @@
+.form {
+  width: 70%;
+  padding: 2.5rem;
+  background-color: var(--color-blanco);
+  border-radius: 20px;
+  margin: auto;
+}
+
+.formTitle {
+  font-size: 1.8rem;
+  font-weight: bold;
+  text-align: center;
+  color: var(--first-text-color);
+}
+
+/* Contenedor de los Inputs */
+.doctorInputsWrapper {
+  margin: 4rem auto 4.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3.2rem 2rem;
+}
+
+/* Campos */
+.inputWrapper {
+  flex-grow: 1;
+  flex-basis: 250px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.5rem;
+}
+
+label {
+  font-size: 1rem;
+}
+.requireSymbol {
+  margin-left: 0.5rem;
+  text-align: center;
+  color: #e74c3c;
+}
+
+input,
+select,
+textarea {
+  padding: 10px 14px;
+  border: 1.5px solid #cdcdcd;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  color: #333;
+  background-color: white;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+input:hover,
+select:hover,
+textarea:focus {
+  border-color: #3498db;
+}
+select {
+  cursor: pointer;
+}
+textarea {
+  resize: none;
+}
+
+/* Mensajes de Advertencia */
+.warning {
+  margin: auto;
+  padding: 0.7rem 1rem;
+  background-color: #fff3cd;
+  color: #856404;
+  border-radius: 8px;
+  border: 1px solid #ffc107;
+}
+.warning p {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+/* === BOTONES DE ACCIÓN === */
+.buttonWrapper {
+  display: flex;
+  gap: 15px;
+}
+.saveButton,
+.cancelButton {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.saveButton {
+  background: #22bb6e;
+  color: white;
+}
+.saveButton:hover {
+  background: #1ea863;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+}
+.cancelButton {
+  background: #888c8f;
+  color: white;
+}
+.cancelButton:hover {
+  background: #6b6c6e;
+  transform: translateY(-2px);
+}

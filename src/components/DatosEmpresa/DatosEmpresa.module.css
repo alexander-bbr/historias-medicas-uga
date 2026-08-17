@@ -23,3 +23,14 @@
   font-weight: 600;
   color: var(--tertiary-text-color);
 }
+
+/* === IMPRESIÓN === */
+/* * Configuración visual para las impresiones de Rendimiento */
+@media print {
+  .companyName {
+    color: var(--first-text-color);
+  }
+  .rif {
+    color: var(--first-text-color);
+  }
+}

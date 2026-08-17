@@ -11,6 +11,14 @@
   font-size: 1.4rem;
   font-weight: bold;
   text-align: center;
-  color: #1a1a2e;
+  color: var(--first-text-color);
   margin-bottom: 2rem;
+}
+
+/* === IMPRESIÓN === */
+/* * Configuración visual para las impresiones de Rendimiento */
+@media print {
+  .barrasChartContainer {
+    border: 1px solid var(--color-azul-oscuro);
+  }
 }

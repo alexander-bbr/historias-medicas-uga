@@ -1,40 +1,4 @@
-# TODO
+## Módulos pendientes
 
-## Facturas
-
-  a. Ver Facturas
-
-    - Probar la paginación de la página para ver si funciona.
-    
-
-  b. Registrar Factura
-
-    - Tengo que pensar en la posibilidad de que se pueda registrar una historia médica sin factura.
-
-
-  c. Editar Facturas
-
-    - Pensar bien como haremos cuando tenemos una factura donde ya no queremos que esté asociada a cierta historia médica.
-
-    - Estilizar mejor el mensaje de EditarFactura cuando no se especifica el código de la factura.
-
-
-
----
-
-
-
-## Rendimiento
-
-- Incluir el cuadro de texto para colocar el análisis.
-- Preguntar si los casos sociales están disponibles para los tres tipos de ingreso, o solo para uno.
-- Preguntar si Hospitalizaciones (Neo) están disponibles para qué tipo de ingreso.
-- Preguntar si es necesario colocar otro estadística.
-
----
-
-
-
-## Sign In
-
-  - Al momento de inciar sesión, por alguna razón puedo voler al módulo Sign In y no deberia, ya que se supone que para eso incié sesión. Debería agregar una condicional para bloquearlo si hay un usuario autenticado.
+- Médicos (VER, AGREGAR, EDITAR)
+- Usuarios (VER, AGREGAR, EDITAR)

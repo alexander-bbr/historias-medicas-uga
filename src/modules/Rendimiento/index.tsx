@@ -283,7 +283,7 @@ export const Rendimiento = () => {
     <>
       <EncabezadoModulo
         title="Rendimiento"
-        description="Resumen de rendimiento de los ingresos de la Clínica UGA"
+        description="Resumen del Rendimiento de la Clínica UGA, C.A."
       />
 
       <section className={`${styles.contenedorPrincipal} content`}>
@@ -294,7 +294,7 @@ export const Rendimiento = () => {
           <div className={styles.controlsContainer}>
             {/* Fecha Desde */}
             <div className={styles.rendimientoInputWrapper}>
-              <label htmlFor="fromDate">Fecha Desde</label>
+              <label htmlFor="fromDate">Desde</label>
               <input
                 id="fromDate"
                 className={styles.dateInput}
@@ -306,7 +306,7 @@ export const Rendimiento = () => {
 
             {/* Fecha Hasta */}
             <div className={styles.rendimientoInputWrapper}>
-              <label htmlFor="toDate">Fecha Hasta</label>
+              <label htmlFor="toDate">Hasta</label>
               <input
                 id="toDate"
                 className={styles.dateInput}

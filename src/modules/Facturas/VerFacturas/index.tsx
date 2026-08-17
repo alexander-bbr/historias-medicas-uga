@@ -219,7 +219,7 @@ export const VerFacturas = () => {
                   handleSearch();
                 }
               }}
-              placeholder="Ingrese valor a buscar..."
+              placeholder="Ingresa valor a buscar..."
             />
           </label>
           <button
@@ -292,36 +292,6 @@ export const VerFacturas = () => {
             <option value="2">Código Factura - Desc.</option>
           </select>
         </label>
-
-        {/* Paginación */}
-        <div className={styles.pagination}>
-          <span>
-            {totalRecords > 0 ? `${startRecord}-${endRecord}` : "0"} de{" "}
-            {totalRecords}
-          </span>
-          <div className={styles.pageButtons}>
-            <button
-              className={styles.forwards}
-              type="button"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1 || !hasSelectedStatus}
-            >
-              &lt;
-            </button>
-            <button
-              className={styles.backwards}
-              type="button"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={
-                currentPage === totalPages ||
-                totalPages === 0 ||
-                !hasSelectedStatus
-              }
-            >
-              &gt;
-            </button>
-          </div>
-        </div>
       </section>
 
       {/* === FACTURAS === */}
@@ -391,6 +361,36 @@ export const VerFacturas = () => {
           </table>
         </div>
       )}
+
+      {/* === PAGINACIÓN === */}
+      <div className={styles.pagination}>
+        <span>
+          {totalRecords > 0 ? `${startRecord}-${endRecord}` : "0"} de{" "}
+          {totalRecords}
+        </span>
+        <div className={styles.pageButtons}>
+          <button
+            className={styles.pageButton}
+            type="button"
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage === 1 || !hasSelectedStatus}
+          >
+            &lt;
+          </button>
+          <button
+            className={styles.pageButton}
+            type="button"
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={
+              currentPage === totalPages ||
+              totalPages === 0 ||
+              !hasSelectedStatus
+            }
+          >
+            &gt;
+          </button>
+        </div>
+      </div>
     </section>
   );
 };
