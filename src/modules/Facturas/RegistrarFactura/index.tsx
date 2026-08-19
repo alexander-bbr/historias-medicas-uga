@@ -689,15 +689,6 @@ export const RegistrarFactura = () => {
               value={titularInput}
               onChange={handleTitularInputChange}
               disabled={cargando || validando}
-              placeholder={
-                formData.tipo_ingreso === "PARTICULAR"
-                  ? "Nombre del particular"
-                  : formData.tipo_ingreso === "NUEVA EMPRESA"
-                    ? "Nombre de la nueva empresa"
-                    : formData.tipo_ingreso === "NUEVO SEGURO"
-                      ? "Nombre del nuevo seguro"
-                      : ""
-              }
             />
           )}
         </div>
