@@ -33,7 +33,7 @@ export const VerFacturas = () => {
     ("PROCESADA" | "ANULADA" | "NOTA DE CREDITO")[]
   >(["PROCESADA", "ANULADA", "NOTA DE CREDITO"]);
 
-  // Ordenamiento (id_factura ASC. por defecto)
+  // Ordenamiento (fecha_creacion ASC. por defecto - más antiguos primero)
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
   // Estados para paginación
@@ -137,9 +137,9 @@ export const VerFacturas = () => {
   const handleSortChange = (value: string) => {
     setCurrentPage(1);
     if (value === "1") {
-      setSortOrder("asc");
+      setSortOrder("asc"); // Más antiguos primero
     } else if (value === "2") {
-      setSortOrder("desc");
+      setSortOrder("desc"); // Más recientes primero
     }
   };
 
@@ -219,7 +219,7 @@ export const VerFacturas = () => {
                   handleSearch();
                 }
               }}
-              placeholder="Ingresa valor a buscar..."
+              placeholder="Ingrese valor a buscar..."
             />
           </label>
           <button
@@ -288,8 +288,8 @@ export const VerFacturas = () => {
             value={sortOrder === "asc" ? "1" : "2"}
             onChange={(e) => handleSortChange(e.target.value)}
           >
-            <option value="1">Código Factura - Asc.</option>
-            <option value="2">Código Factura - Desc.</option>
+            <option value="1">Más antiguos primero</option>
+            <option value="2">Más recientes primero</option>
           </select>
         </label>
       </section>
@@ -343,7 +343,6 @@ export const VerFacturas = () => {
                     <td>{factura.historia?.paciente?.nombres || "N/A"}</td>
                     <td>{factura.historia?.paciente?.apellidos || "N/A"}</td>
                     <td>{getTipoIngresoMostrado(factura)}</td>
-
                     <td>
                       <span
                         className={`${styles.status} ${styles[factura.estatus.toLowerCase().replace(" ", "_")]}`}
@@ -359,38 +358,38 @@ export const VerFacturas = () => {
               )}
             </tbody>
           </table>
+
+          {/* === PAGINACIÓN === */}
+          <div className={styles.pagination}>
+            <span>
+              {totalRecords > 0 ? `${startRecord}-${endRecord}` : "0"} de{" "}
+              {totalRecords}
+            </span>
+            <div className={styles.pageButtons}>
+              <button
+                className={styles.pageButton}
+                type="button"
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1 || !hasSelectedStatus}
+              >
+                &lt;
+              </button>
+              <button
+                className={styles.pageButton}
+                type="button"
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={
+                  currentPage === totalPages ||
+                  totalPages === 0 ||
+                  !hasSelectedStatus
+                }
+              >
+                &gt;
+              </button>
+            </div>
+          </div>
         </div>
       )}
-
-      {/* === PAGINACIÓN === */}
-      <div className={styles.pagination}>
-        <span>
-          {totalRecords > 0 ? `${startRecord}-${endRecord}` : "0"} de{" "}
-          {totalRecords}
-        </span>
-        <div className={styles.pageButtons}>
-          <button
-            className={styles.pageButton}
-            type="button"
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1 || !hasSelectedStatus}
-          >
-            &lt;
-          </button>
-          <button
-            className={styles.pageButton}
-            type="button"
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={
-              currentPage === totalPages ||
-              totalPages === 0 ||
-              !hasSelectedStatus
-            }
-          >
-            &gt;
-          </button>
-        </div>
-      </div>
     </section>
   );
 };

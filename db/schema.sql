@@ -79,6 +79,7 @@ CREATE TABLE factura (
     tasa_dolar_bcv DECIMAL(20, 4),
     estatus VARCHAR(20) CHECK (estatus IN ('PROCESADA', 'ANULADA', 'NOTA DE CREDITO')),
     motivo TEXT NULL, -- * Solo es diferente a NULL si estatus es ANULADA o NOTA DE CREDITO
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_factura_historia FOREIGN KEY (id_historia) REFERENCES historia (id_historia) ON UPDATE CASCADE,
     CONSTRAINT fk_factura_empresa FOREIGN KEY (id_empresa) REFERENCES empresa (id_empresa),CONSTRAINT fk_factura_seguro FOREIGN KEY (id_seguro) REFERENCES seguro (id_seguro)
 );

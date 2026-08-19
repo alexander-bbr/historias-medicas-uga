@@ -18,6 +18,7 @@ export interface Factura {
   tasa_dolar_bcv: number;
   estatus: "PROCESADA" | "ANULADA" | "NOTA DE CREDITO";
   motivo: string | null;
+  fecha_creacion: string;
   empresa?: {
     id_empresa: number;
     nombre: string;
@@ -75,7 +76,7 @@ export const facturaService = {
     } = filters;
 
     // Construir la URL manualmente para tener más control
-    let url = `factura?select=id_factura,id_historia,id_empresa,id_seguro,nuevo_titular,codigo_control,fecha_emision,titular,tipo_ingreso,forma_pago,suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,tasa_dolar_bcv,estatus,motivo,empresa(id_empresa,nombre,ruc),seguro(id_seguro,nombre,tipo),historia(id_historia,fecha_ingreso,fecha_egreso,diagnostico,cirugia,plan,cedula_medico,medico(cedula_medico,nombres,apellidos),paciente(cedula_paciente,nombres,apellidos,fecha_nacimiento,edad,direccion))`;
+    let url = `factura?select=id_factura,id_historia,id_empresa,id_seguro,nuevo_titular,codigo_control,fecha_emision,titular,tipo_ingreso,forma_pago,suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,tasa_dolar_bcv,estatus,motivo,fecha_creacion,empresa(id_empresa,nombre,ruc),seguro(id_seguro,nombre,tipo),historia(id_historia,fecha_ingreso,fecha_egreso,diagnostico,cirugia,plan,cedula_medico,medico(cedula_medico,nombres,apellidos),paciente(cedula_paciente,nombres,apellidos,fecha_nacimiento,edad,direccion))`;
 
     const conditions = [];
 
@@ -108,8 +109,6 @@ export const facturaService = {
           }
           break;
         case "cedula_paciente":
-          // Para buscar por cédula, necesitamos usar un enfoque diferente
-          // Primero obtenemos los IDs de historia que tienen un paciente con esa cédula
           if (cleanValue.length > 0) {
             // Buscar pacientes con esa cédula
             const pacientes = await supabaseRequest(
@@ -117,7 +116,6 @@ export const facturaService = {
             );
 
             if (pacientes && pacientes.length > 0) {
-              // Si encontramos el paciente, buscamos sus historias
               const historias = await supabaseRequest(
                 `historia?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=id_historia`,
               );
@@ -128,11 +126,9 @@ export const facturaService = {
                   .join(",");
                 conditions.push(`id_historia=in.(${idsHistoria})`);
               } else {
-                // Si no tiene historias, no encontrará nada
-                conditions.push(`id_historia=eq.-1`); // Condición que nunca se cumple
+                conditions.push(`id_historia=eq.-1`);
               }
             } else {
-              // Si no existe el paciente, no encontrará nada
               conditions.push(`id_historia=eq.-1`);
             }
           }
@@ -140,21 +136,18 @@ export const facturaService = {
       }
     }
 
-    // Agregar condiciones a la URL
     if (conditions.length > 0) {
       url += `&${conditions.join("&")}`;
     }
 
-    // Ordenamiento - Por id_factura
-    url += `&order=id_factura.${sortOrder}`;
+    // Ordenamiento
+    url += `&order=fecha_creacion.${sortOrder}`;
 
     // Paginación
     url += `&limit=${limit}&offset=${offset}`;
 
-    // Obtener datos con paginación
     const data = (await supabaseRequest(url)) as Factura[];
 
-    // Obtener el total de registros
     let total = 0;
     try {
       let countUrl = `factura?select=count`;
@@ -188,7 +181,6 @@ export const facturaService = {
             break;
           case "cedula_paciente":
             if (cleanValue.length > 0) {
-              // Para el count, usamos el mismo enfoque
               const pacientes = await supabaseRequest(
                 `paciente?cedula_paciente=eq.${encodeURIComponent(cleanValue)}&select=cedula_paciente`,
               );
@@ -240,7 +232,7 @@ export const facturaService = {
       offset = 0,
     } = filters;
 
-    let url = `factura?select=id_factura,id_historia,id_empresa,id_seguro,nuevo_titular,codigo_control,fecha_emision,titular,tipo_ingreso,forma_pago,suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,tasa_dolar_bcv,estatus,motivo,empresa(id_empresa,nombre,ruc),seguro(id_seguro,nombre,tipo),historia(id_historia,fecha_ingreso,fecha_egreso,diagnostico,cirugia,plan,cedula_medico,medico(cedula_medico,nombres,apellidos),paciente(cedula_paciente,nombres,apellidos,fecha_nacimiento,edad,direccion))`;
+    let url = `factura?select=id_factura,id_historia,id_empresa,id_seguro,nuevo_titular,codigo_control,fecha_emision,titular,tipo_ingreso,forma_pago,suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,tasa_dolar_bcv,estatus,motivo,fecha_creacion,empresa(id_empresa,nombre,ruc),seguro(id_seguro,nombre,tipo),historia(id_historia,fecha_ingreso,fecha_egreso,diagnostico,cirugia,plan,cedula_medico,medico(cedula_medico,nombres,apellidos),paciente(cedula_paciente,nombres,apellidos,fecha_nacimiento,edad,direccion))`;
 
     const conditions = [];
 
@@ -299,7 +291,7 @@ export const facturaService = {
       url += `&${conditions.join("&")}`;
     }
 
-    url += `&order=id_factura.${sortOrder}`;
+    url += `&order=fecha_creacion.${sortOrder}`;
     url += `&limit=${limit}&offset=${offset}`;
 
     return supabaseRequest(url) as Promise<Factura[]>;
@@ -375,7 +367,7 @@ export const facturaService = {
   // Obtener una factura por ID (para edición)
   async getFacturaById(idFactura: string): Promise<Factura | null> {
     try {
-      const url = `factura?select=id_factura,id_historia,id_empresa,id_seguro,nuevo_titular,codigo_control,fecha_emision,titular,tipo_ingreso,forma_pago,suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,tasa_dolar_bcv,estatus,motivo,empresa(id_empresa,nombre,ruc),seguro(id_seguro,nombre,tipo),historia(id_historia,fecha_ingreso,fecha_egreso,diagnostico,cirugia,plan,cedula_medico,medico(cedula_medico,nombres,apellidos),paciente(cedula_paciente,nombres,apellidos,fecha_nacimiento,edad,direccion))&id_factura=eq.${encodeURIComponent(idFactura)}`;
+      const url = `factura?select=id_factura,id_historia,id_empresa,id_seguro,nuevo_titular,codigo_control,fecha_emision,titular,tipo_ingreso,forma_pago,suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,tasa_dolar_bcv,estatus,motivo,fecha_creacion,empresa(id_empresa,nombre,ruc),seguro(id_seguro,nombre,tipo),historia(id_historia,fecha_ingreso,fecha_egreso,diagnostico,cirugia,plan,cedula_medico,medico(cedula_medico,nombres,apellidos),paciente(cedula_paciente,nombres,apellidos,fecha_nacimiento,edad,direccion))&id_factura=eq.${encodeURIComponent(idFactura)}`;
 
       const data = (await supabaseRequest(url)) as Factura[];
       return data.length > 0 ? data[0] : null;
