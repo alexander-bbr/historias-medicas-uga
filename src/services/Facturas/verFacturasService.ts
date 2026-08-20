@@ -140,7 +140,7 @@ export const facturaService = {
       url += `&${conditions.join("&")}`;
     }
 
-    // Ordenamiento
+    // Ordenamiento - Por fecha_creacion
     url += `&order=fecha_creacion.${sortOrder}`;
 
     // Paginación

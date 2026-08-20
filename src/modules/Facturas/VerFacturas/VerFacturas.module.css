@@ -7,12 +7,61 @@
   overflow: hidden; /* Asegura que el contenido no se salga */
 }
 
+/* Wrapper del título y del Botón de eliminar */
+.titleWrapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 4rem;
+}
+
 .facturasTitle {
+  flex-grow: 2;
   font-size: 1.8rem;
   font-weight: bold;
   text-align: center;
   color: var(--first-text-color);
-  margin-bottom: 4rem;
+}
+
+/* Eliminar Facturas */
+.deleteButtonsWrapper {
+  flex-grow: 1;
+  align-self: baseline;
+  width: min-content;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+}
+.cancelDeleteButton,
+.deleteButton,
+.confirmDeleteButton {
+  margin-top: 0.5rem;
+  width: min-content;
+  padding: 0.6rem 1.2rem;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap; /* Evita que el texto del botón se rompa */
+}
+.deleteButton,
+.confirmDeleteButton {
+  background: rgba(243, 24, 24, 0.909);
+}
+.deleteButton:hover,
+.confirmDeleteButton {
+  background: rgb(202, 4, 4);
+}
+.cancelDeleteButton {
+  background: grey;
+}
+.cancelDeleteButton:hover {
+  background-color: rgb(109, 106, 106);
 }
 
 /* === PANEL DE CONTROL === */

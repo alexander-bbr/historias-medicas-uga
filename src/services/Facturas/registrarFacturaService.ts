@@ -339,3 +339,165 @@ export const verificarPacienteExistente = async (cedula: string) => {
     return false;
   }
 };
+
+// ============================================
+// FUNCIONES DE ELIMINACIÓN EN CASCADA
+// ============================================
+
+// Obtener facturas desde una fecha específica en adelante
+export const obtenerFacturasDesde = async (fechaCreacion: string) => {
+  try {
+    const data = await supabaseRequest(
+      `factura?select=id_factura,id_historia,fecha_creacion&fecha_creacion=gte.${encodeURIComponent(fechaCreacion)}&order=fecha_creacion.asc`,
+    );
+    return data;
+  } catch (error) {
+    console.error("Error obteniendo facturas desde fecha:", error);
+    throw error;
+  }
+};
+
+// Obtener la última factura
+export const obtenerUltimaFactura = async () => {
+  try {
+    const data = await supabaseRequest(
+      `factura?select=id_factura,id_historia,fecha_creacion&order=fecha_creacion.desc&limit=1`,
+    );
+    return data.length > 0 ? data[0] : null;
+  } catch (error) {
+    console.error("Error obteniendo última factura:", error);
+    throw error;
+  }
+};
+
+// Función para resetear el sequence usando la Edge Function
+const resetearSequenceConEdgeFunction = async (
+  seqName: string,
+  nextVal: number,
+) => {
+  try {
+    const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+
+    if (!SUPABASE_URL) {
+      throw new Error("VITE_SUPABASE_URL no está configurada");
+    }
+
+    console.log(
+      `📡 Llamando a Edge Function para resetear ${seqName} a ${nextVal}`,
+    );
+
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/reset-sequence`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({
+          seq_name: seqName,
+          next_val: nextVal,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(
+        errorData.error || `Error ${response.status}: ${response.statusText}`,
+      );
+    }
+
+    const result = await response.json();
+    console.log(`✅ ${result.message}`);
+    return true;
+  } catch (error: any) {
+    console.error(
+      "❌ Error al resetear sequence con Edge Function:",
+      error.message,
+    );
+    return false;
+  }
+};
+
+// Eliminar facturas y sus historias asociadas
+export const eliminarFacturasEnCascada = async (idsHistoria: number[]) => {
+  try {
+    // 1. Primero eliminar las facturas que tienen esas historias
+    if (idsHistoria.length > 0) {
+      const idsHistoriaStr = idsHistoria.join(",");
+
+      // Eliminar facturas con esas historias
+      await supabaseRequest(`factura?id_historia=in.(${idsHistoriaStr})`, {
+        method: "DELETE",
+      });
+
+      // Eliminar las historias
+      await supabaseRequest(`historia?id_historia=in.(${idsHistoriaStr})`, {
+        method: "DELETE",
+      });
+    }
+
+    // 2. Obtener el máximo ID actual DESPUÉS de eliminar
+    const maxHistoria = await supabaseRequest(
+      "historia?select=id_historia&order=id_historia.desc&limit=1",
+    );
+
+    const maxId = maxHistoria.length > 0 ? maxHistoria[0].id_historia : 0;
+    // El próximo ID debe ser maxId + 1
+    const nextId = maxId + 1;
+
+    console.log(`📊 Máximo ID actual después de eliminar: ${maxId}`);
+    console.log(`📊 Próximo ID que debería tener la nueva historia: ${nextId}`);
+
+    // 3. Resetear el sequence al próximo ID disponible
+    const resetExitoso = await resetearSequenceConEdgeFunction(
+      "historia_id_historia_seq",
+      nextId,
+    );
+
+    if (resetExitoso) {
+      console.log(`✅ Sequence reseteado exitosamente a ${nextId}`);
+
+      // 4. Verificar que el reset fue exitoso consultando nuevamente
+      const verifyMax = await supabaseRequest(
+        "historia?select=id_historia&order=id_historia.desc&limit=1",
+      );
+      const verifyId = verifyMax.length > 0 ? verifyMax[0].id_historia : 0;
+      console.log(`📊 Verificación: Máximo ID actual: ${verifyId}`);
+
+      if (verifyId === maxId) {
+        console.log(
+          `✅ El sequence se reseteó correctamente. El próximo ID será: ${nextId}`,
+        );
+      } else {
+        console.warn(
+          `⚠️ El sequence no se reseteó correctamente. Máximo ID actual: ${verifyId}`,
+        );
+      }
+    } else {
+      console.log(`ℹ️ No se pudo resetear el sequence automáticamente.`);
+      console.log(`ℹ️ El próximo ID disponible será: ${nextId}`);
+    }
+
+    return { success: true, nextId };
+  } catch (error) {
+    console.error("Error eliminando facturas en cascada:", error);
+    throw error;
+  }
+};
+
+// Eliminar facturas por ID directo (sin historias asociadas)
+export const eliminarFacturasPorId = async (idsFactura: string[]) => {
+  try {
+    if (idsFactura.length === 0) return;
+
+    const idsStr = idsFactura.map((id) => `"${id}"`).join(",");
+    await supabaseRequest(`factura?id_factura=in.(${idsStr})`, {
+      method: "DELETE",
+    });
+  } catch (error) {
+    console.error("Error eliminando facturas:", error);
+    throw error;
+  }
+};

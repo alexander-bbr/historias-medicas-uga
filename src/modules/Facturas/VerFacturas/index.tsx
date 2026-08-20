@@ -6,23 +6,30 @@ import type {
   FacturaFilters,
 } from "../../../services/Facturas/verFacturasService";
 import { facturaService } from "../../../services/Facturas/verFacturasService";
+import {
+  obtenerFacturasDesde,
+  eliminarFacturasEnCascada,
+} from "../../../services/Facturas/registrarFacturaService";
 
 export const VerFacturas = () => {
   const navigate = useNavigate();
 
   /* === VARIABLES DE ESTADO === */
-
-  // Estado para la carga de los datos
   const [facturas, setFacturas] = useState<Factura[]>([]);
   const [loading, setLoading] = useState(true);
+  const [modoEliminacion, setModoEliminacion] = useState(false);
+  const [facturasSeleccionadas, setFacturasSeleccionadas] = useState<string[]>(
+    [],
+  );
+  const [facturaSeleccionadaInicio, setFacturaSeleccionadaInicio] = useState<
+    string | null
+  >(null);
 
   // Estados para filtros y búsqueda
   const [searchCriterion, setSearchCriterion] = useState<
     "id_factura" | "id_historia" | "cedula_paciente" | ""
   >("");
-  // Estado TEMPORAL para el input (se actualiza mientras el usuario escribe)
   const [searchInputValue, setSearchInputValue] = useState("");
-  // Estado ACTIVO para la búsqueda (solo se actualiza cuando se presiona Buscar)
   const [activeSearchCriterion, setActiveSearchCriterion] = useState<
     "id_factura" | "id_historia" | "cedula_paciente" | ""
   >("");
@@ -54,7 +61,6 @@ export const VerFacturas = () => {
 
       const offset = (currentPage - 1) * recordsPerPage;
 
-      // Si no hay estatus seleccionados, no hacemos la petición
       if (selectedStatus.length === 0) {
         setFacturas([]);
         setTotalRecords(0);
@@ -137,9 +143,9 @@ export const VerFacturas = () => {
   const handleSortChange = (value: string) => {
     setCurrentPage(1);
     if (value === "1") {
-      setSortOrder("asc"); // Más antiguos primero
+      setSortOrder("asc");
     } else if (value === "2") {
-      setSortOrder("desc"); // Más recientes primero
+      setSortOrder("desc");
     }
   };
 
@@ -162,7 +168,9 @@ export const VerFacturas = () => {
 
   // Navegar a editar factura
   const handleRowClick = (idFactura: string) => {
-    navigate(`/facturas/editar-factura?id=${idFactura}`);
+    if (!modoEliminacion) {
+      navigate(`/facturas/editar-factura?id=${idFactura}`);
+    }
   };
 
   // Función para obtener el titular mostrado
@@ -182,10 +190,143 @@ export const VerFacturas = () => {
     return "N/A";
   };
 
+  // === FUNCIONES PARA EL MODO DE ELIMINACIÓN ===
+
+  // Activar/Desactivar modo de eliminación
+  const toggleModoEliminacion = () => {
+    setModoEliminacion(!modoEliminacion);
+    setFacturasSeleccionadas([]);
+    setFacturaSeleccionadaInicio(null);
+  };
+
+  // Manejar selección de una factura
+  const handleSeleccionarFactura = async (
+    idFactura: string,
+    fechaCreacion: string,
+  ) => {
+    if (!modoEliminacion) return;
+
+    // Si ya hay una factura seleccionada y es diferente, deseleccionar todo
+    if (facturaSeleccionadaInicio && facturaSeleccionadaInicio !== idFactura) {
+      setFacturasSeleccionadas([]);
+      setFacturaSeleccionadaInicio(null);
+      return;
+    }
+
+    // Si es la misma factura, deseleccionar
+    if (facturaSeleccionadaInicio === idFactura) {
+      setFacturasSeleccionadas([]);
+      setFacturaSeleccionadaInicio(null);
+      return;
+    }
+
+    // Obtener todas las facturas desde esa fecha en adelante
+    try {
+      const facturasDesde = await obtenerFacturasDesde(fechaCreacion);
+      const ids = facturasDesde.map((f: any) => f.id_factura);
+      setFacturasSeleccionadas(ids);
+      setFacturaSeleccionadaInicio(idFactura);
+    } catch (error) {
+      console.error("Error obteniendo facturas:", error);
+      alert("Error al obtener las facturas a eliminar");
+    }
+  };
+
+  // Verificar si una factura está seleccionada
+  const isFacturaSeleccionada = (idFactura: string) => {
+    return facturasSeleccionadas.includes(idFactura);
+  };
+
+  // Eliminar facturas seleccionadas
+  const handleEliminarFacturas = async () => {
+    if (facturasSeleccionadas.length === 0) {
+      alert("Selecciona al menos una factura para eliminar");
+      return;
+    }
+
+    // Obtener la primera y última factura seleccionada
+    const primeraFactura = facturas.find(
+      (f) => f.id_factura === facturaSeleccionadaInicio,
+    );
+    const ultimaFactura =
+      facturasSeleccionadas.length > 0
+        ? facturas.find(
+            (f) =>
+              f.id_factura ===
+              facturasSeleccionadas[facturasSeleccionadas.length - 1],
+          )
+        : null;
+
+    const mensaje =
+      `¿Estás seguro de eliminar todas las facturas desde "${primeraFactura?.id_factura || "?"}" hasta "${ultimaFactura?.id_factura || "?"}"?\n\n` +
+      `Se eliminarán ${facturasSeleccionadas.length} facturas y sus historias médicas asociadas.\n\n` +
+      `Esta acción no se puede deshacer.`;
+
+    if (!confirm(mensaje)) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      // Obtener los IDs de historia de las facturas seleccionadas
+      const facturasData = facturas.filter((f) =>
+        facturasSeleccionadas.includes(f.id_factura),
+      );
+      const idsHistoria = facturasData
+        .map((f) => f.id_historia)
+        .filter((id) => id !== null) as number[];
+
+      // Eliminar en cascada
+      const resultado = await eliminarFacturasEnCascada(idsHistoria);
+
+      alert(
+        `Facturas eliminadas exitosamente.\n\nEl próximo Nro. de Historia será: ${resultado.nextId}`,
+      );
+
+      // Resetear modo de eliminación
+      setModoEliminacion(false);
+      setFacturasSeleccionadas([]);
+      setFacturaSeleccionadaInicio(null);
+
+      // Recargar facturas
+      await loadFacturas();
+    } catch (error: any) {
+      console.error("Error eliminando facturas:", error);
+      alert(`Error al eliminar facturas: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   /* === RENDERIZADO === */
   return (
     <section className={`${styles.facturas} content`}>
-      <h2 className={styles.facturasTitle}>Facturas Registradas</h2>
+      <div className={styles.titleWrapper}>
+        <h2 className={styles.facturasTitle}>Facturas Registradas</h2>
+
+        {/* Eliminar Facturas */}
+        <div className={styles.deleteButtonsWrapper}>
+          <button
+            className={
+              modoEliminacion ? styles.cancelDeleteButton : styles.deleteButton
+            }
+            onClick={toggleModoEliminacion}
+            disabled={loading}
+          >
+            {modoEliminacion ? "Cancelar Eliminación" : "Eliminar Facturas"}
+          </button>
+          {modoEliminacion && facturasSeleccionadas.length > 0 && (
+            <button
+              className={styles.confirmDeleteButton}
+              onClick={handleEliminarFacturas}
+              disabled={loading}
+            >
+              Eliminar ({facturasSeleccionadas.length} Facturas)
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* === PANEL DE CONTROL === */}
       <section className={styles.controlPanel}>
@@ -243,41 +384,45 @@ export const VerFacturas = () => {
           )}
         </div>
 
-        {/* Filtros */}
-        <div className={styles.filter}>
-          <label htmlFor="procesadas">
-            <input
-              id="procesadas"
-              type="checkbox"
-              checked={selectedStatus.includes("PROCESADA")}
-              onChange={(e) =>
-                handleStatusChange("PROCESADA", e.target.checked)
-              }
-            />
-            Facturas Procesadas
-          </label>
+        {/* Filtros y Acciones */}
+        <div className={styles.filterRow}>
+          <div className={styles.filter}>
+            <label htmlFor="procesadas">
+              <input
+                id="procesadas"
+                type="checkbox"
+                checked={selectedStatus.includes("PROCESADA")}
+                onChange={(e) =>
+                  handleStatusChange("PROCESADA", e.target.checked)
+                }
+              />
+              Facturas Procesadas
+            </label>
 
-          <label htmlFor="anuladas">
-            <input
-              id="anuladas"
-              type="checkbox"
-              checked={selectedStatus.includes("ANULADA")}
-              onChange={(e) => handleStatusChange("ANULADA", e.target.checked)}
-            />
-            Facturas Anuladas
-          </label>
+            <label htmlFor="anuladas">
+              <input
+                id="anuladas"
+                type="checkbox"
+                checked={selectedStatus.includes("ANULADA")}
+                onChange={(e) =>
+                  handleStatusChange("ANULADA", e.target.checked)
+                }
+              />
+              Facturas Anuladas
+            </label>
 
-          <label htmlFor="notasCredito">
-            <input
-              id="notasCredito"
-              type="checkbox"
-              checked={selectedStatus.includes("NOTA DE CREDITO")}
-              onChange={(e) =>
-                handleStatusChange("NOTA DE CREDITO", e.target.checked)
-              }
-            />
-            Notas de Crédito
-          </label>
+            <label htmlFor="notasCredito">
+              <input
+                id="notasCredito"
+                type="checkbox"
+                checked={selectedStatus.includes("NOTA DE CREDITO")}
+                onChange={(e) =>
+                  handleStatusChange("NOTA DE CREDITO", e.target.checked)
+                }
+              />
+              Notas de Crédito
+            </label>
+          </div>
         </div>
 
         {/* Ordenamiento */}
@@ -306,6 +451,25 @@ export const VerFacturas = () => {
           <table className={styles.tableFacturas}>
             <thead>
               <tr>
+                {modoEliminacion && (
+                  <th style={{ width: "40px" }}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="feather feather-trash"
+                    >
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </th>
+                )}
                 <th>Código Factura</th>
                 <th>Código Control</th>
                 <th>Nro. Historia</th>
@@ -321,40 +485,70 @@ export const VerFacturas = () => {
             <tbody>
               {facturas.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className={styles.noData}>
+                  <td
+                    colSpan={modoEliminacion ? 11 : 10}
+                    className={styles.noData}
+                  >
                     No se encontraron facturas con los filtros seleccionados
                   </td>
                 </tr>
               ) : (
-                facturas.map((factura) => (
-                  <tr
-                    key={factura.id_factura}
-                    onClick={() => handleRowClick(factura.id_factura)}
-                    className={styles.clickableRow}
-                    title="Haz clic para editar esta factura"
-                  >
-                    <td>{factura.id_factura}</td>
-                    <td>{factura.codigo_control}</td>
-                    <td>{factura.id_historia || "N/A"}</td>
-                    <td>{getTitularMostrado(factura)}</td>
-                    <td>
-                      {factura.historia?.paciente?.cedula_paciente || "N/A"}
-                    </td>
-                    <td>{factura.historia?.paciente?.nombres || "N/A"}</td>
-                    <td>{factura.historia?.paciente?.apellidos || "N/A"}</td>
-                    <td>{getTipoIngresoMostrado(factura)}</td>
-                    <td>
-                      <span
-                        className={`${styles.status} ${styles[factura.estatus.toLowerCase().replace(" ", "_")]}`}
-                      >
-                        {factura.estatus}
-                      </span>
-                    </td>
-                    <td>
-                      {new Date(factura.fecha_emision).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))
+                facturas.map((factura) => {
+                  const seleccionada = isFacturaSeleccionada(
+                    factura.id_factura,
+                  );
+                  return (
+                    <tr
+                      key={factura.id_factura}
+                      onClick={() => handleRowClick(factura.id_factura)}
+                      className={`${styles.clickableRow} ${seleccionada ? styles.filaSeleccionada : ""}`}
+                      title={
+                        modoEliminacion
+                          ? "Haz clic para seleccionar esta factura y todas las siguientes"
+                          : "Haz clic para editar esta factura"
+                      }
+                    >
+                      {modoEliminacion && (
+                        <td
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSeleccionarFactura(
+                              factura.id_factura,
+                              factura.fecha_creacion,
+                            );
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={seleccionada}
+                            onChange={() => {}}
+                            className={styles.checkbox}
+                          />
+                        </td>
+                      )}
+                      <td>{factura.id_factura}</td>
+                      <td>{factura.codigo_control}</td>
+                      <td>{factura.id_historia || "N/A"}</td>
+                      <td>{getTitularMostrado(factura)}</td>
+                      <td>
+                        {factura.historia?.paciente?.cedula_paciente || "N/A"}
+                      </td>
+                      <td>{factura.historia?.paciente?.nombres || "N/A"}</td>
+                      <td>{factura.historia?.paciente?.apellidos || "N/A"}</td>
+                      <td>{getTipoIngresoMostrado(factura)}</td>
+                      <td>
+                        <span
+                          className={`${styles.status} ${styles[factura.estatus.toLowerCase().replace(" ", "_")]}`}
+                        >
+                          {factura.estatus}
+                        </span>
+                      </td>
+                      <td>
+                        {new Date(factura.fecha_emision).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
