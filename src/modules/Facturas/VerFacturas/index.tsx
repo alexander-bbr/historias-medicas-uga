@@ -54,6 +54,21 @@ export const VerFacturas = () => {
 
   /* === LÓGICA === */
 
+  // Función para formatear la fecha sin zona horaria
+  const formatFecha = (fecha: string) => {
+    if (!fecha) return "N/A";
+    // Dividir la fecha en partes (YYYY-MM-DD)
+    const partes = fecha.split("T")[0].split("-");
+    if (partes.length === 3) {
+      const año = partes[0];
+      const mes = partes[1];
+      const dia = partes[2];
+      // Formato: DD/MM/YYYY
+      return `${dia}/${mes}/${año}`;
+    }
+    return fecha;
+  };
+
   // Cargar facturas cuando cambien los filtros o la página
   const loadFacturas = useCallback(async () => {
     try {
@@ -543,9 +558,7 @@ export const VerFacturas = () => {
                           {factura.estatus}
                         </span>
                       </td>
-                      <td>
-                        {new Date(factura.fecha_emision).toLocaleDateString()}
-                      </td>
+                      <td>{formatFecha(factura.fecha_emision)}</td>
                     </tr>
                   );
                 })

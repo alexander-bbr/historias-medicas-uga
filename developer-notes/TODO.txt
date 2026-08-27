@@ -1,4 +1,3 @@
 ## Módulos pendientes
 
-- Médicos (VER, AGREGAR, EDITAR)
-- Usuarios (VER, AGREGAR, EDITAR)
+- Usuarios (VER, AGREGAR y EDITAR)

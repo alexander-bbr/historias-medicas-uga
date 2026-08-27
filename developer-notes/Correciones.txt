@@ -60,3 +60,7 @@
     - Evaluar la posibilidad de que si se pueda editar la cédula del médico.
     - Convertir todo los textos que meta el usuario en mayúsculas.
 
+
+## URGENTE
+
+	- Encontrar la manera de hacer respaldos, manual o automáticos.
