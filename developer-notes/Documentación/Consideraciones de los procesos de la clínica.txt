@@ -15,11 +15,11 @@
 
 ## Sobre el Módulo de Facturas
 
-  - Los Planes solo están disponibles para el Tipo de Ingreso: Particulares y Empresas.
+  - Los Planes disponibles para el Tipo de Ingreso: PARTICULAR y EMPRESA.
 
-  - Las Hospitalizaciones están disponibles para el Tipo de Ingreso: Particulares, Empresas y Seguros.
+  - Las Hospitalizaciones están disponibles para el Tipo de Ingreso: PARTICULAR, EMPRESA y SEGURO.
 
-  - Los Casos Sociales están disponibles para el Tipo de Ingreso:
+  - Los Casos Sociales están disponibles para el Tipo de Ingreso: EMPRESA y PARTICULAR.
 
 
 
@@ -29,6 +29,6 @@
 
   - En la tabla HOSPITALIZACIONES, se están tomando en cuenta los Tipo de Ingreso: Particulares y Empresas. Y tiene que tener dos items, el de HOSPITALIZACIONES y HOSPITALIZACIONES (NEO).
 
-  - En la tabla CASOS SOCIALES, se están tomando en cuenta los Tipo de Ingreso: PARTICULAR, EMPRESA y SEGURO.
+  - En la tabla CASOS SOCIALES, se están tomando en cuenta los Tipo de Ingreso: PARTICULAR, EMPRESA y SEGURO
 
   - Las Gráficas abarcan el número de casos por EMPRESAS, SEGUROS, HOSPITALIZACIONES, CASOS SOCIALES y PLANES

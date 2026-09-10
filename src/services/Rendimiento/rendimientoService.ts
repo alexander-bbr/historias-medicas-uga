@@ -602,9 +602,14 @@ export const rendimientoService = {
 
         let categoria: keyof DatosResumen | "" = "";
 
-        if (tipoIngreso === "EMPRESA") {
-          categoria = "empresa";
-        } else if (tipoIngreso === "SEGURO") {
+        // Lógica de separación:
+        // 1. SEGURO va siempre a "seguro" (sin importar el plan que sea)
+        // 2. HOSPITALIZACION y HOSPITALIZACION (NEO) van a "hospitalizacion" (solo si NO es seguro)
+        // 3. CASO SOCIAL va a "casosSociales" siempre
+        // 4. EMPRESA cuyo plan NO sea HOSPITALIZACION, HOSPITALIZACION (NEO) o CASO SOCIAL, va a "empresa"
+        // 5. El resto de planes que no sean HOSPITALIZACION, HOSPITALIZACION (NEO) o CASO SOCIAL va a "planes"
+
+        if (tipoIngreso === "SEGURO") {
           categoria = "seguro";
         } else if (
           plan === "HOSPITALIZACION" ||
@@ -613,6 +618,8 @@ export const rendimientoService = {
           categoria = "hospitalizacion";
         } else if (plan === "CASO SOCIAL") {
           categoria = "casosSociales";
+        } else if (tipoIngreso === "EMPRESA") {
+          categoria = "empresa";
         } else if (
           (tipoIngreso === "PARTICULAR" || tipoIngreso === "EMPRESA") &&
           plan &&
