@@ -688,9 +688,9 @@ export const rendimientoService = {
   },
 
   /**
-   * Obtiene el rendimiento de médicos agrupado por médico y tipo de plan
-   * Incluye todos los planes (incluyendo HOSPITALIZACION (NEO))
-   * Incluye facturas con tipo_ingreso = PARTICULAR o EMPRESA
+   * Obtiene el rendimiento de médicos agrupado por médico y tipo de caso
+   * Incluye TODOS los casos: HOSPITALIZACION, HOSPITALIZACION (NEO), CASO SOCIAL y PLANES
+   * Incluye facturas con tipo_ingreso = PARTICULAR, EMPRESA o SEGURO
    */
   async getRendimientoMedicos(filtros?: FiltrosRendimiento): Promise<
     {
@@ -743,38 +743,76 @@ export const rendimientoService = {
 
         if (!cedulaMedico) return;
 
-        if (
-          plan &&
-          plan !== "HOSPITALIZACION" &&
-          plan !== "CASO SOCIAL" &&
-          (tipoIngreso === "PARTICULAR" || tipoIngreso === "EMPRESA")
-        ) {
-          const tipoCaso = `PLAN - ${plan}`;
+        // Determinar el tipo de caso según el tipo de ingreso y el plan
+        let tipoCaso = "";
 
-          const key = `${cedulaMedico}|${tipoCaso}`;
-
-          if (!conteoPorMedicoYTipo.has(key)) {
-            const medicoInfo = mapaMedicoInfo.get(cedulaMedico) || {
-              nombres: "Médico",
-              apellidos: "sin nombre",
-            };
-            conteoPorMedicoYTipo.set(key, {
-              cedula_medico: cedulaMedico,
-              medico: `${medicoInfo.nombres} ${medicoInfo.apellidos}`.trim(),
-              tipo_caso: tipoCaso,
-              numero_casos: 0,
-            });
+        // PRIMERO verificamos si es SEGURO (sin importar el plan)
+        if (tipoIngreso === "SEGURO") {
+          if (plan) {
+            tipoCaso = `SEGURO - ${plan}`;
+          } else {
+            // Si no tiene plan, se ignora
+            return;
           }
-
-          conteoPorMedicoYTipo.get(key).numero_casos += 1;
         }
+        // Para PARTICULARES y EMPRESAS, usamos el plan directamente
+        else if (plan === "HOSPITALIZACION") {
+          tipoCaso = "HOSPITALIZACION";
+        } else if (plan === "HOSPITALIZACION (NEO)") {
+          tipoCaso = "HOSPITALIZACION (NEO)";
+        } else if (plan === "CASO SOCIAL") {
+          tipoCaso = "CASO SOCIAL";
+        } else if (plan) {
+          tipoCaso = plan;
+        } else {
+          // Si no tiene plan, se ignora
+          return;
+        }
+
+        const key = `${cedulaMedico}|${tipoCaso}`;
+
+        if (!conteoPorMedicoYTipo.has(key)) {
+          const medicoInfo = mapaMedicoInfo.get(cedulaMedico) || {
+            nombres: "Médico",
+            apellidos: "sin nombre",
+          };
+          conteoPorMedicoYTipo.set(key, {
+            cedula_medico: cedulaMedico,
+            medico: `${medicoInfo.nombres} ${medicoInfo.apellidos}`.trim(),
+            tipo_caso: tipoCaso,
+            numero_casos: 0,
+          });
+        }
+
+        conteoPorMedicoYTipo.get(key).numero_casos += 1;
       });
 
       const resultados = Array.from(conteoPorMedicoYTipo.values());
 
+      // Ordenar: primero por médico (alfabético), luego por tipo de caso
+      // Con prioridad: HOSPITALIZACION, HOSPITALIZACION (NEO), CASO SOCIAL, PLANES, SEGUROS
+      const prioridadTipo: { [key: string]: number } = {
+        HOSPITALIZACION: 1,
+        "HOSPITALIZACION (NEO)": 2,
+        "CASO SOCIAL": 3,
+      };
+
       resultados.sort((a, b) => {
+        // Primero por médico
         const medicoCompare = a.medico.localeCompare(b.medico);
         if (medicoCompare !== 0) return medicoCompare;
+
+        // Luego por prioridad de tipo de caso
+        const prioridadA =
+          prioridadTipo[a.tipo_caso] ??
+          (a.tipo_caso.startsWith("SEGURO - ") ? 5 : 4);
+        const prioridadB =
+          prioridadTipo[b.tipo_caso] ??
+          (b.tipo_caso.startsWith("SEGURO - ") ? 5 : 4);
+
+        if (prioridadA !== prioridadB) return prioridadA - prioridadB;
+
+        // Si ambos son planes o seguros, ordenar alfabéticamente
         return a.tipo_caso.localeCompare(b.tipo_caso);
       });
 

@@ -500,18 +500,32 @@ export const Rendimiento = () => {
                       </td>
                     </tr>
                   ) : (
-                    rendimientoMedicos.map((item, index) => (
-                      <tr
-                        key={`${item.cedula_medico}-${item.tipo_caso}-${index}`}
-                        className={styles.filaDatos}
-                      >
-                        <td className={styles.colTexto}>{item.medico}</td>
-                        <td className={styles.colTexto}>{item.tipo_caso}</td>
+                    <>
+                      {rendimientoMedicos.map((item, index) => (
+                        <tr
+                          key={`${item.cedula_medico}-${item.tipo_caso}-${index}`}
+                          className={styles.filaDatos}
+                        >
+                          <td className={styles.colTexto}>{item.medico}</td>
+                          <td className={styles.colTexto}>{item.tipo_caso}</td>
+                          <td className={styles.colNumber}>
+                            {item.numero_casos}
+                          </td>
+                        </tr>
+                      ))}
+                      {/* Fila de TOTAL */}
+                      <tr className={styles.filaTotal}>
+                        <td colSpan={2} className={styles.colTexto}>
+                          TOTAL
+                        </td>
                         <td className={styles.colNumber}>
-                          {item.numero_casos}
+                          {rendimientoMedicos.reduce(
+                            (sum, item) => sum + item.numero_casos,
+                            0,
+                          )}
                         </td>
                       </tr>
-                    ))
+                    </>
                   )}
                 </tbody>
               </table>
