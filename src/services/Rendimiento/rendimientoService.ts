@@ -338,24 +338,27 @@ export const rendimientoService = {
   },
 
   /**
-   * Obtiene el rendimiento total de HOSPITALIZACION (solo totales)
-   * Incluye todos los tipos de ingreso: EMPRESA, PARTICULAR y SEGURO
+   * Obtiene el rendimiento de HOSPITALIZACIONES
+   * SOLO para facturas con tipo_ingreso = PARTICULAR o EMPRESA
+   * Incluye HOSPITALIZACION y HOSPITALIZACION (NEO)
    */
   async getRendimientoHospitalizacion(
     filtros?: FiltrosRendimiento,
-  ): Promise<TotalesRendimiento> {
+  ): Promise<RendimientoResponse> {
     try {
+      // Obtener todas las historias con HOSPITALIZACION o HOSPITALIZACION (NEO)
       const queryHistorias =
-        "historia?select=id_historia&plan=eq.HOSPITALIZACION";
+        'historia?select=id_historia,plan&plan=in.("HOSPITALIZACION","HOSPITALIZACION (NEO)")';
       const historias = await supabaseRequest(queryHistorias);
 
       if (historias.length === 0) {
-        return this.getTotalesVacios();
+        return { datos: [], totales: this.getTotalesVacios() };
       }
 
       const idsHistoria = historias.map((h: any) => h.id_historia).join(",");
 
-      let query = `factura?select=suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares&id_historia=in.(${idsHistoria})&estatus=eq.PROCESADA`;
+      // IMPORTANTE: Ahora filtramos por tipo_ingreso = PARTICULAR o EMPRESA
+      let query = `factura?select=suministros_hospitalarios,servicios_cobrables,medicamentos,honorarios_medicos_y_servicios_auxiliares,id_historia&id_historia=in.(${idsHistoria})&tipo_ingreso=in.(PARTICULAR,EMPRESA)&estatus=eq.PROCESADA`;
 
       if (filtros?.fechaDesde) {
         query += `&fecha_emision=gte.${filtros.fechaDesde}`;
@@ -366,6 +369,14 @@ export const rendimientoService = {
 
       const facturas = await supabaseRequest(query);
 
+      // Crear mapa de id_historia -> plan
+      const mapaPlanPorHistoria = new Map();
+      historias.forEach((h: any) => {
+        mapaPlanPorHistoria.set(h.id_historia, h.plan);
+      });
+
+      // Inicializar datos para cada tipo
+      const mapaHospitalizacion = new Map();
       let totales: TotalesRendimiento = {
         numero_total_casos: 0,
         total_suministros: 0,
@@ -377,6 +388,23 @@ export const rendimientoService = {
       };
 
       facturas.forEach((factura: any) => {
+        const idHistoria = factura.id_historia;
+        const plan = mapaPlanPorHistoria.get(idHistoria) || "Sin plan";
+
+        if (!mapaHospitalizacion.has(plan)) {
+          mapaHospitalizacion.set(plan, {
+            cliente: plan,
+            numero_casos: 0,
+            suministros: 0,
+            cobrables: 0,
+            medicamentos: 0,
+            honorarios_servicios: 0,
+            total_clinica: 0,
+            total_general: 0,
+          });
+        }
+
+        const item = mapaHospitalizacion.get(plan);
         const suministros = Number(factura.suministros_hospitalarios) || 0;
         const cobrables = Number(factura.servicios_cobrables) || 0;
         const medicamentos = Number(factura.medicamentos) || 0;
@@ -387,6 +415,14 @@ export const rendimientoService = {
         const totalGeneral =
           suministros + cobrables + medicamentos + honorarios;
 
+        item.numero_casos += 1;
+        item.suministros += suministros;
+        item.cobrables += cobrables;
+        item.medicamentos += medicamentos;
+        item.honorarios_servicios += honorarios;
+        item.total_clinica += totalClinica;
+        item.total_general += totalGeneral;
+
         totales.numero_total_casos += 1;
         totales.total_suministros += suministros;
         totales.total_cobrables += cobrables;
@@ -396,24 +432,31 @@ export const rendimientoService = {
         totales.total_general += totalGeneral;
       });
 
-      return totales;
+      // Ordenar: HOSPITALIZACION primero, luego HOSPITALIZACION (NEO)
+      const datos = Array.from(mapaHospitalizacion.values()).sort((a, b) => {
+        if (a.cliente === "HOSPITALIZACION") return -1;
+        if (b.cliente === "HOSPITALIZACION") return 1;
+        return a.cliente.localeCompare(b.cliente);
+      });
+
+      return { datos, totales };
     } catch (error) {
       console.error("Error obteniendo rendimiento de hospitalizacion:", error);
-      return this.getTotalesVacios();
+      return { datos: [], totales: this.getTotalesVacios() };
     }
   },
 
   /**
    * Obtiene el rendimiento agrupado por PLANES
    * SOLO para facturas con tipo_ingreso = PARTICULAR o EMPRESA
-   * Excluye HOSPITALIZACION y CASO SOCIAL (que ya tienen sus propias tablas)
+   * Excluye HOSPITALIZACION, HOSPITALIZACION (NEO) y CASO SOCIAL
    */
   async getRendimientoPorPlanes(
     filtros?: FiltrosRendimiento,
   ): Promise<RendimientoResponse> {
     try {
       const queryHistorias =
-        "historia?select=id_historia,plan&plan=not.in.(HOSPITALIZACION,CASO SOCIAL)";
+        'historia?select=id_historia,plan&plan=not.in.("HOSPITALIZACION","HOSPITALIZACION (NEO)","CASO SOCIAL")';
       const historias = await supabaseRequest(queryHistorias);
 
       if (historias.length === 0) {
@@ -563,7 +606,10 @@ export const rendimientoService = {
           categoria = "empresa";
         } else if (tipoIngreso === "SEGURO") {
           categoria = "seguro";
-        } else if (plan === "HOSPITALIZACION") {
+        } else if (
+          plan === "HOSPITALIZACION" ||
+          plan === "HOSPITALIZACION (NEO)"
+        ) {
           categoria = "hospitalizacion";
         } else if (plan === "CASO SOCIAL") {
           categoria = "casosSociales";
@@ -571,6 +617,7 @@ export const rendimientoService = {
           (tipoIngreso === "PARTICULAR" || tipoIngreso === "EMPRESA") &&
           plan &&
           plan !== "HOSPITALIZACION" &&
+          plan !== "HOSPITALIZACION (NEO)" &&
           plan !== "CASO SOCIAL"
         ) {
           categoria = "planes";
@@ -635,7 +682,7 @@ export const rendimientoService = {
 
   /**
    * Obtiene el rendimiento de médicos agrupado por médico y tipo de plan
-   * SOLO para planes (excluye HOSPITALIZACION y CASO SOCIAL)
+   * Incluye todos los planes (incluyendo HOSPITALIZACION (NEO))
    * Incluye facturas con tipo_ingreso = PARTICULAR o EMPRESA
    */
   async getRendimientoMedicos(filtros?: FiltrosRendimiento): Promise<
@@ -647,7 +694,6 @@ export const rendimientoService = {
     }[]
   > {
     try {
-      // 1. Obtener todas las facturas procesadas en el período
       let query =
         "factura?select=id_factura,id_historia,tipo_ingreso,fecha_emision,estatus&estatus=eq.PROCESADA";
 
@@ -660,12 +706,10 @@ export const rendimientoService = {
 
       const facturas = await supabaseRequest(query);
 
-      // 2. Obtener las historias con su médico y plan
       const queryHistorias =
         "historia?select=id_historia,cedula_medico,plan,medico(cedula_medico,nombres,apellidos)";
       const historias = await supabaseRequest(queryHistorias);
 
-      // Crear mapas para relacionar datos
       const mapaMedicoPorHistoria = new Map();
       const mapaPlanPorHistoria = new Map();
       const mapaMedicoInfo = new Map();
@@ -682,7 +726,6 @@ export const rendimientoService = {
         }
       });
 
-      // 3. Procesar cada factura para contar casos por médico y tipo
       const conteoPorMedicoYTipo = new Map();
 
       facturas.forEach((factura: any) => {
@@ -691,11 +734,8 @@ export const rendimientoService = {
         const plan = mapaPlanPorHistoria.get(idHistoria);
         const tipoIngreso = factura.tipo_ingreso;
 
-        // Si no hay médico, ignorar
         if (!cedulaMedico) return;
 
-        // SOLO incluir planes (excluir HOSPITALIZACION y CASO SOCIAL)
-        // Y solo para tipo_ingreso PARTICULAR o EMPRESA
         if (
           plan &&
           plan !== "HOSPITALIZACION" &&
@@ -704,7 +744,6 @@ export const rendimientoService = {
         ) {
           const tipoCaso = `PLAN - ${plan}`;
 
-          // Clave única: medicoId + tipoCaso
           const key = `${cedulaMedico}|${tipoCaso}`;
 
           if (!conteoPorMedicoYTipo.has(key)) {
@@ -724,16 +763,11 @@ export const rendimientoService = {
         }
       });
 
-      // 4. Convertir a array y ordenar
       const resultados = Array.from(conteoPorMedicoYTipo.values());
 
-      // Ordenar: primero por médico (alfabético), luego por tipo de plan
       resultados.sort((a, b) => {
-        // Primero por médico
         const medicoCompare = a.medico.localeCompare(b.medico);
         if (medicoCompare !== 0) return medicoCompare;
-
-        // Luego por tipo de plan
         return a.tipo_caso.localeCompare(b.tipo_caso);
       });
 

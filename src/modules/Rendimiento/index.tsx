@@ -21,22 +21,28 @@ export const Rendimiento = () => {
   const [periodoSeleccionado, setPeriodoSeleccionado] = useState(false);
 
   // Estados para cada sección
-  const [empresasData, setEmpresasData] = useState<RendimientoPorCliente[]>([]);
-  const [empresasTotales, setEmpresasTotales] =
-    useState<TotalesRendimiento | null>(null);
-
   const [segurosData, setSegurosData] = useState<RendimientoPorCliente[]>([]);
   const [segurosTotales, setSegurosTotales] =
-    useState<TotalesRendimiento | null>(null);
-
-  const [particularesTotales, setParticularesTotales] =
     useState<TotalesRendimiento | null>(null);
 
   const [casosSocialesTotales, setCasosSocialesTotales] =
     useState<TotalesRendimiento | null>(null);
 
-  const [hospitalizacionTotales, setHospitalizacionTotales] =
-    useState<TotalesRendimiento | null>(null);
+  const [hospitalizacion, setHospitalizacion] = useState<{
+    datos: RendimientoPorCliente[];
+    totales: TotalesRendimiento;
+  }>({
+    datos: [],
+    totales: {
+      numero_total_casos: 0,
+      total_suministros: 0,
+      total_cobrables: 0,
+      total_medicamentos: 0,
+      total_honorarios_servicios: 0,
+      total_clinica: 0,
+      total_general: 0,
+    },
+  });
 
   const [planesData, setPlanesData] = useState<RendimientoPorCliente[]>([]);
   const [planesTotales, setPlanesTotales] = useState<TotalesRendimiento | null>(
@@ -115,18 +121,14 @@ export const Rendimiento = () => {
 
       // Cargar todos los datos en paralelo
       const [
-        empresas,
         seguros,
-        particulares,
         casosSociales,
         hospitalizacion,
         planes,
         resumenCasos,
         rendimientoMedicos,
       ] = await Promise.all([
-        rendimientoService.getRendimientoPorEmpresas(filtros),
         rendimientoService.getRendimientoPorSeguros(filtros),
-        rendimientoService.getRendimientoParticulares(filtros),
         rendimientoService.getRendimientoCasosSociales(filtros),
         rendimientoService.getRendimientoHospitalizacion(filtros),
         rendimientoService.getRendimientoPorPlanes(filtros),
@@ -134,17 +136,15 @@ export const Rendimiento = () => {
         rendimientoService.getRendimientoMedicos(filtros),
       ]);
 
-      setEmpresasData(empresas.datos);
-      setEmpresasTotales(empresas.totales);
-
       setSegurosData(seguros.datos);
       setSegurosTotales(seguros.totales);
 
-      setParticularesTotales(particulares);
-
       setCasosSocialesTotales(casosSociales);
 
-      setHospitalizacionTotales(hospitalizacion);
+      setHospitalizacion({
+        datos: hospitalizacion.datos,
+        totales: hospitalizacion.totales,
+      });
 
       setPlanesData(planes.datos);
       setPlanesTotales(planes.totales);
@@ -229,7 +229,7 @@ export const Rendimiento = () => {
     const categorias = [
       { key: "empresa", label: "EMPRESAS" },
       { key: "seguro", label: "SEGUROS" },
-      { key: "hospitalizacion", label: "HOSPITALIZACION" },
+      { key: "hospitalizacion", label: "HOSPITALIZACIONES Y NEO" },
       { key: "casosSociales", label: "CASOS SOCIALES" },
       { key: "planes", label: "PLANES" },
     ];
@@ -339,43 +339,6 @@ export const Rendimiento = () => {
           <div className={styles.error}>{error}</div>
         ) : (
           <section className={`${styles.tablesContainer} content`}>
-            {/* Resumen de las Empresas */}
-            <div className={styles.tableWrapper}>
-              <table className={styles.tableRendimiento}>
-                <thead>
-                  <tr className={styles.tableName}>
-                    <th colSpan={8}>EMPRESA</th>
-                  </tr>
-                  <tr className={styles.headerRow}>
-                    <th className={styles.colTexto}>CLIENTE</th>
-                    <th className={styles.colNumber}>N° DE CASOS</th>
-                    <th className={styles.colNumber}>SUMINISTROS</th>
-                    <th className={styles.colNumber}>COBRABLES</th>
-                    <th className={styles.colNumber}>MEDICAMENTOS</th>
-                    <th className={styles.colNumber}>
-                      HONORARIOS MEDICOS +<br></br>SERVICIOS AUXILIARES
-                    </th>
-                    <th className={styles.colNumber}>TOTAL CLINICA</th>
-                    <th className={styles.colNumber}>TOTAL GENERAL</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {empresasData.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className={styles.noData}>
-                        No hay datos de empresas para el período seleccionado
-                      </td>
-                    </tr>
-                  ) : (
-                    <>
-                      {empresasData.map(renderFilaDatos)}
-                      {empresasTotales && renderFilaTotales(empresasTotales)}
-                    </>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
             {/* Resumen de los Seguros */}
             <div className={styles.tableWrapper}>
               <table className={styles.tableRendimiento}>
@@ -409,33 +372,6 @@ export const Rendimiento = () => {
                       {segurosTotales && renderFilaTotales(segurosTotales)}
                     </>
                   )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Resumen de los Particulares */}
-            <div className={styles.tableWrapper}>
-              <table className={styles.tableRendimiento}>
-                <thead>
-                  <tr className={styles.tableName}>
-                    <th colSpan={8}>PARTICULARES</th>
-                  </tr>
-                  <tr className={styles.headerRow}>
-                    <th className={styles.colTexto}>{null}</th>
-                    <th className={styles.colNumber}>N° DE CASOS</th>
-                    <th className={styles.colNumber}>SUMINISTROS</th>
-                    <th className={styles.colNumber}>COBRABLES</th>
-                    <th className={styles.colNumber}>MEDICAMENTOS</th>
-                    <th className={styles.colNumber}>
-                      HONORARIOS MEDICOS +<br></br>SERVICIOS AUXILIARES
-                    </th>
-                    <th className={styles.colNumber}>TOTAL CLINICA</th>
-                    <th className={styles.colNumber}>TOTAL GENERAL</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {particularesTotales &&
-                    renderFilaTotales(particularesTotales, "TOTAL")}
                 </tbody>
               </table>
             </div>
@@ -475,7 +411,7 @@ export const Rendimiento = () => {
                     <th colSpan={8}>HOSPITALIZACIONES</th>
                   </tr>
                   <tr className={styles.headerRow}>
-                    <th className={styles.colTexto}>{null}</th>
+                    <th className={styles.colTexto}>TIPO</th>
                     <th className={styles.colNumber}>N° DE CASOS</th>
                     <th className={styles.colNumber}>SUMINISTROS</th>
                     <th className={styles.colNumber}>COBRABLES</th>
@@ -488,8 +424,20 @@ export const Rendimiento = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {hospitalizacionTotales &&
-                    renderFilaTotales(hospitalizacionTotales, "TOTAL")}
+                  {hospitalizacion.datos.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className={styles.noData}>
+                        No hay datos de hospitalizaciones para el período
+                        seleccionado
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      {hospitalizacion.datos.map(renderFilaDatos)}
+                      {hospitalizacion.totales &&
+                        renderFilaTotales(hospitalizacion.totales)}
+                    </>
+                  )}
                 </tbody>
               </table>
             </div>

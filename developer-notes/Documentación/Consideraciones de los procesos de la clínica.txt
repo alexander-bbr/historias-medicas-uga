@@ -12,12 +12,23 @@
 
 - Las notas de crédito sirven para pagar las facturas erradas (no son una nueva factura, son solo para saldar la deuda).
 
-- Sobre el Módulo de Rendimiento.
 
-  - Los Planes de la clínica solo están disponibles para Particulares y Empresas
+## Sobre el Módulo de Facturas
 
-  - Las Hospitalizaciones están disponibles para Particulares, Empresas y Seguros.
+  - Los Planes solo están disponibles para el Tipo de Ingreso: Particulares y Empresas.
 
-  - Los Casos Sociales están disponibles para... (Preguntar).
+  - Las Hospitalizaciones están disponibles para el Tipo de Ingreso: Particulares, Empresas y Seguros.
+
+  - Los Casos Sociales están disponibles para el Tipo de Ingreso:
+
+
+
+## Sobre el Módulo de Rendimiento
+
+  - En la tabla PLANES, solo se están tomando en cuenta los Tipo de Ingreso: Particulares y Empresas. Y no se toma en cuenta HOSPITALIZACION, HOSPITALIZACION (NEO) y CASO SOCIAL.
+
+  - En la tabla HOSPITALIZACIONES, se están tomando en cuenta los Tipo de Ingreso: Particulares y Empresas. Y tiene que tener dos items, el de HOSPITALIZACIONES y HOSPITALIZACIONES (NEO).
+
+  - En la tabla CASOS SOCIALES, se están tomando en cuenta los Tipo de Ingreso: PARTICULAR, EMPRESA y SEGURO.
 
   - Las Gráficas abarcan el número de casos por EMPRESAS, SEGUROS, HOSPITALIZACIONES, CASOS SOCIALES y PLANES
