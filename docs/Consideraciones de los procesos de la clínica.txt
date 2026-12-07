@@ -8,14 +8,14 @@
 
 - La trabajadora hace todo su trabajo en base a las facturas, ella las anota TODAS, las procesadas y las anuladas, pero también las notas de crédito que sirven para saldar las facturas anuladas.
 
-- Un paciente puede tener varias historias médicas (y una historia médica está asociada a un solo paciente). O sea, si el paciente llega, se le abre una historia médica, si se va, se cierra. Si vuelve se le tiene que abrir una nueva, y así sucesivamente
+- Un paciente puede tener varias historias médicas (y una historia médica está asociada a un solo paciente). O sea en la vida real si el paciente llega, se le abre una historia médica, si se va, se cierra. Si vuelve se le tiene que abrir una nueva, y así sucesivamente
 
 - Las notas de crédito sirven para pagar las facturas erradas (no son una nueva factura, son solo para saldar la deuda).
 
 
 ## Sobre el Módulo de Facturas
 
-  - Los Planes disponibles para el Tipo de Ingreso: PARTICULAR y EMPRESA.
+  - Los Planes están disponibles para el Tipo de Ingreso: PARTICULAR y EMPRESA.
 
   - Las Hospitalizaciones están disponibles para el Tipo de Ingreso: PARTICULAR, EMPRESA y SEGURO.
 

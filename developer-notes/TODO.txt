@@ -1,3 +1,89 @@
-## Módulos pendientes
+# TODO
 
-- Usuarios (VER, AGREGAR y EDITAR)
+## Facturas
+
+  - Ver Facturas
+
+    - Agregar busqueda por la cédula del doctor.
+    - Que la barra de desplazamiento se pueda usar también por arriba (o si he de elegir, solamente por arriba).
+
+  - Agregar Factura
+
+    - El campo de Forma de Pago debería de ser oblitagorio (ya que si no, parece que lanza un error).
+
+    - Agregar los campos de monto en Divisas (pero solo readonly, para que se calculen de forma automática).
+
+  - Editar Factura
+
+    - El campo de Forma de Pago debería de ser oblitagorio (ya que si no, parece que lanza un error).
+
+    - Agregar los campos de monto en Divisas (pero solo readonly, para que se calculen de forma automática).
+
+    - Estilizar mejor el mensaje de EditarFactura cuando no se especifica el código de la factura.
+
+
+---
+
+
+## Rendimiento
+
+  - Separar mejor los elementos en las gráficas como hice con la app de Venvidrio.
+  - En el Header, separar más con un gap los elementos.
+  - El h2 de Rendimiento y Resumen lo puedes ocultar.
+  - Disminuir el tamaño del panel de control.
+  - Encontrar la manera de que al menos las gráficas se impriman cada una en una hoja propia
+  - Los títulos de las tablas deben de cambiar a negro
+
+---
+
+
+## Sign In
+
+  - Al momento de inciar sesión, por alguna razón puedo voler al módulo Sign In y no deberia, ya que se supone que para eso incié sesión. Debería agregar una condicional para bloquearlo si hay un usuario autenticado.
+
+  - Que ya no sea un localStorage la sesion, sino un sessionStorage. Así es más seguro.
+
+
+---
+
+
+## Médicos
+
+  a. Ver Médicos
+
+    - Terminar de estilizar el panel de control.
+    - Hacer funcionar el input de búsqueda del Médico (como no funciona, por ahora está oculto).
+    - Convertir todo los textos que meta el usuario en mayúsculas.
+
+  b. Editar Médicos
+
+    - Evaluar la posibilidad de que si se pueda editar la cédula del médico.
+    - Convertir todo los textos que meta el usuario en mayúsculas.
+
+
+---
+
+
+## Usuarios
+
+  - Hacer el CRUD para gestionar los usuarios (VER, AGREGAR y EDITAR)
+
+
+--
+
+
+## URGENTE
+
+	- Encontrar la manera de hacer respaldos, manual o automáticos.
+
+
+
+## Por preguntar
+
+  - En la tabla RESUMEN DE CASOS del módulo de Rendimiento.
+
+    ...Se lo lleva EMPRESA, pero ese es un problema, porque creo que si debería llevarselo. El detalle es que ese también faltaría en la tabla HOSPITALIZACIONES. PREGUNTAR EL POR QUE.
+
+## Por revisar
+
+- Parece que hay un error al momento de registrar una nota de crédito, y es que no se está desconectando de la historia médica

@@ -1,0 +1,37 @@
+# Explicación de los Módulos
+
+## Módulo - Ver Facturas
+
+Es un listado para ver todas las facturas registradas en el sistema. Para controlarlo, se encuentran las siguientes funciones:
+
+  - Criterio (select): Código de la Factura (id_factura), Nro. Historia Médica (id_historia), Cédula del Paciente (cedula_paciente) --> Para buscar una factura en base a un valor en específico.
+
+  - Mostrar (checkbox de radio): [] Facturas PROCESADAS, [] Facturas ANULADAS, [] Notas de Crédito --> Esto es para filtrar la búsqueda, o sea por si no quier ver ciertas facturas.
+
+  - Paginación: Intervalos de máximo 50 items, con un botón de atrás y siguiente
+
+
+## Módulo - Agregar Factura
+
+Es un Formulario donde se añade todo:
+
+  - Los datos de la Factura
+  - Los datos del Paciente
+  - Los datos del Médico
+  - Los datos de la Historia Médica
+
+Cabe destacar, que al momento de registrar una Factura, puede que los datos del Paciente, Médico o de la Historia Médica, ya se encuentren registrados en el sistema. Asi que el formulario puede buscar dichos datos para que el usuario no tenga que volver a registrarlos.
+
+
+## Módulo - Editar Factura
+
+Partimos desde Ver Facturas: el usuario al darle click a una factura, se redirije al Formulario de Editar Factura, donde estarán cargados todos los datos (o sea, se hará una petición fetch a la base de datos para obtener todos los datos del id_de de la factura clickeada)
+
+  - Editar los datos de la Factura
+  - No se pueden editar los datos del paciente
+  - No se pueden editar los datos del médico
+
+
+## Módulo - Médicos
+
+  - Es un CRUD para Gestionar los Médicos. Solo que como tal no se elimina ningún médico, solo se desactiva (de esta manera, se evita corromper relaciones con las tablas a las cuales estaba asociado ese médico) para que no siga apareciendo como opción al momento de registrar una factura.
